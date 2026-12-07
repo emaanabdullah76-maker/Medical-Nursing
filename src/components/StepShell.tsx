@@ -1,10 +1,9 @@
 import React from 'react';
 import { ASSESSMENT_STEPS, calculateNews2Summary } from '../data/clinicalConstants';
 import { useAssessment } from '../context/AssessmentContext';
-import {
-  isBlockedStudentName,
-  STUDENT_NAME_ERROR,
-} from '../utils/studentNameValidator';
+import { useLanguage } from '../context/LanguageContext';
+import { isBlockedStudentName } from '../utils/studentNameValidator';
+import { LanguageToggle } from './LanguageToggle';
 
 interface StepShellProps {
   children: React.ReactNode;
@@ -29,19 +28,32 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
     startNewPatient,
     savedAssessments,
   } = useAssessment();
+  const { isRtl, t } = useLanguage();
 
   const meta = ASSESSMENT_STEPS[currentStep - 1] || ASSESSMENT_STEPS[0];
+  const stepText = t.steps[meta.step] || {
+    shortTitle: meta.shortTitle,
+    headerLabel: meta.headerLabel,
+  };
   const gcsTotal =
     assessmentData.gcsPain.eye + assessmentData.gcsPain.verbal + assessmentData.gcsPain.motor;
   const newsSummary = calculateNews2Summary(assessmentData.news2.selectedIndices);
   const studentNameError = isBlockedStudentName(assessmentData.caseSetup.studentName)
-    ? STUDENT_NAME_ERROR
+    ? t.validation.step1InvalidStudent
     : '';
 
+  const forwardArrow = isRtl ? '←' : '→';
+  const backArrow = isRtl ? '→' : '←';
+
   return (
-    <div className="min-h-screen w-full bg-surface text-on-surface flex flex-col lg:flex-row">
-      {/* Desktop Step Navigation Rail (visible on lg+, keeps 1440px viewport well-composed) */}
-      <aside className="hidden lg:flex lg:w-72 lg:shrink-0 lg:flex-col lg:justify-between bg-surface-container-lowest border-r border-outline-variant/80 p-4 sticky top-0 h-screen">
+    <div
+      dir={isRtl ? 'rtl' : 'ltr'}
+      className={`min-h-screen w-full overflow-x-hidden bg-surface text-on-surface flex flex-col lg:flex-row ${
+        isRtl ? "font-['Noto_Sans_Arabic',sans-serif]" : ''
+      }`}
+    >
+      {/* Desktop Step Navigation Rail */}
+      <aside className="hidden lg:flex lg:w-72 lg:shrink-0 lg:flex-col lg:justify-between bg-surface-container-lowest border-e border-outline-variant/80 p-4 sticky top-0 h-screen z-30">
         <div className="flex flex-col gap-4 overflow-y-auto">
           {/* University Wordmark */}
           <div className="flex items-center gap-2.5 pb-3 border-b border-outline-variant/60">
@@ -52,16 +64,16 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
             </div>
             <div className="min-w-0">
               <div className="text-[13px] font-semibold text-secondary truncate">
-                University of Raparin
+                {t.common.university}
               </div>
               <div className="text-[12px] text-on-surface-variant truncate">
-                Adult Clinic · Nursing
+                {t.common.adultClinic} · {t.common.college}
               </div>
             </div>
           </div>
 
           {/* 9-Step Navigation */}
-          <nav aria-label="Assessment Steps" className="flex flex-col gap-1">
+          <nav aria-label={t.step1.sectionsTitle} className="flex flex-col gap-1">
             {ASSESSMENT_STEPS.map((s) => {
               const isCurrent = s.step === currentStep;
               const isCompleted = s.step < currentStep;
@@ -69,6 +81,8 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
               const lockedByStep2 = s.step > 2 && !isStep2Valid;
               const lockedByStep3 = s.step > 3 && !isStep3Valid;
               const isLocked = lockedByStep1 || lockedByStep2 || lockedByStep3;
+              const label = t.steps[s.step]?.shortTitle || s.shortTitle;
+
               return (
                 <button
                   key={s.step}
@@ -76,15 +90,15 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
                   aria-disabled={isLocked}
                   title={
                     lockedByStep1
-                      ? 'Enter Supervisor, Student Name, and Date in Step 1 first'
+                      ? t.stepLocks.step1
                       : lockedByStep2
-                        ? 'Complete required fields in Step 2 (History Taking Template) first'
+                        ? t.stepLocks.step2
                         : lockedByStep3
-                          ? 'Complete Psychiatric History in Step 3 (Medical & Drug History) first'
+                          ? t.stepLocks.step3
                           : undefined
                   }
                   onClick={() => goToStep(s.step)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition-colors ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-start transition-colors ${
                     isCurrent
                       ? 'bg-primary-container text-on-primary-container font-semibold'
                       : isLocked
@@ -103,7 +117,7 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
                   >
                     {s.step}
                   </span>
-                  <span className="text-[13px] truncate flex-1">{s.shortTitle}</span>
+                  <span className="text-[13px] truncate flex-1">{label}</span>
                   {isLocked && (
                     <span
                       className="material-symbols-outlined text-[15px] text-on-surface-variant/60 shrink-0"
@@ -120,9 +134,9 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
           {/* Compact Live Clinical Snapshot */}
           <div className="bg-surface-container-low rounded-xl p-3 border border-outline-variant text-[12px] flex flex-col gap-1.5">
             <div className="font-semibold text-on-surface truncate">
-              {assessmentData.historyTemplate.patientName || 'Active Patient Draft'}
+              {assessmentData.historyTemplate.patientName || t.common.activePatientDraft}
             </div>
-            <div className="text-on-surface-variant tabular-nums flex items-center justify-between">
+            <div dir="ltr" className="text-on-surface-variant tabular-nums flex items-center justify-between">
               <span>GCS: {gcsTotal}/15</span>
               <span>Pain: {assessmentData.gcsPain.painScore}/10</span>
               <span>NEWS2: {newsSummary.total}</span>
@@ -140,7 +154,7 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
               folder_open
             </span>
-            <span>Saved Records ({savedAssessments.length})</span>
+            <span>{t.common.savedRecords(savedAssessments.length)}</span>
           </button>
           <button
             type="button"
@@ -150,30 +164,33 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
               restart_alt
             </span>
-            <span>New Patient Draft</span>
+            <span>{t.common.newPatientDraft}</span>
           </button>
         </div>
       </aside>
 
-      {/* Main Content + Sticky Bottom Navigation */}
-      <div className="flex-1 min-w-0 flex flex-col justify-between">
-        <main className="w-full max-w-[440px] md:max-w-3xl lg:max-w-4xl mx-auto flex flex-col gap-3 px-4 pt-4 pb-6 flex-1">
-          {/* Top Step Progress Bar (faithful to Stitch header) */}
-          <header className="flex flex-col gap-1">
+      {/* Main Content + Fixed Bottom Navigation */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <main className="w-full max-w-[440px] md:max-w-3xl lg:max-w-4xl mx-auto flex flex-col gap-3 px-4 pt-4 pb-28 flex-1">
+          {/* Top Step Progress Bar + EN | کوردی Pill Toggle */}
+          <header className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] leading-[18px] font-semibold text-primary tabular-nums">
-                Step {meta.step} of 9 • {meta.headerLabel}
+              <span className="text-[13px] leading-[18px] font-semibold text-primary tabular-nums min-w-0 truncate">
+                {t.common.stepOf(meta.step, 9)} • {stepText.headerLabel}
               </span>
-              <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant tabular-nums shrink-0">
-                {meta.percent}%
-              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant tabular-nums shrink-0">
+                  {meta.percent}%
+                </span>
+                <LanguageToggle />
+              </div>
             </div>
             <div
               role="progressbar"
               aria-valuenow={meta.step}
               aria-valuemin={1}
               aria-valuemax={9}
-              aria-label={`History taking progress: Step ${meta.step} of 9`}
+              aria-label={`${t.common.stepOf(meta.step, 9)}`}
               className="w-full h-1.5 bg-outline-variant rounded-full overflow-hidden"
             >
               <div
@@ -187,8 +204,8 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
           {children}
         </main>
 
-        {/* Sticky Bottom Action Bar */}
-        <footer className="sticky bottom-0 z-20 bg-surface-container-lowest/90 backdrop-blur-xl border-t border-outline-variant/80 px-4 pt-3 pb-4">
+        {/* Fixed RTL-Safe Bottom Action Bar */}
+        <footer className="fixed bottom-0 inset-x-0 lg:ps-72 z-50 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-outline-variant/80 px-4 pt-3 pb-4">
           <div className="w-full max-w-[440px] md:max-w-3xl lg:max-w-4xl mx-auto">
             {currentStep === 1 ? (
               <div className="flex flex-col gap-2">
@@ -197,7 +214,7 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
                     role="status"
                     className="text-center text-[12px] leading-[16px] font-medium text-error"
                   >
-                    {studentNameError || 'Enter Supervisor, Student Name, and Date to continue.'}
+                    {studentNameError || t.validation.step1Footer}
                   </p>
                 )}
                 <button
@@ -207,9 +224,11 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
                     if (studentNameError) return;
                     nextStep();
                   }}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary font-semibold px-6 py-3.5 rounded-[14px] shadow-[0_6px_20px_rgba(0,106,97,0.22)] hover:bg-on-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinical-teal focus-visible:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary font-semibold px-6 py-3.5 rounded-[14px] shadow-[0_6px_20px_rgba(0,106,97,0.22)] hover:bg-on-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinical-teal focus-visible:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 whitespace-nowrap"
                 >
-                  <span className="text-[16px]">Save &amp; Next →</span>
+                  <span className="text-[16px]">
+                    {t.common.saveNext} {forwardArrow}
+                  </span>
                 </button>
               </div>
             ) : currentStep === 9 ? (
@@ -217,9 +236,11 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
                 <button
                   type="button"
                   onClick={prevStep}
-                  className="inline-flex items-center justify-center gap-1 bg-surface-container-low text-on-surface border border-outline-variant font-semibold px-3.5 sm:px-4 py-3.5 rounded-[14px] hover:bg-surface-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinical-teal transition-colors"
+                  className="inline-flex items-center justify-center gap-1 bg-surface-container-low text-on-surface border border-outline-variant font-semibold px-3.5 sm:px-4 py-3.5 rounded-[14px] hover:bg-surface-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinical-teal transition-colors shrink-0 whitespace-nowrap"
                 >
-                  <span className="text-[14px] whitespace-nowrap">← Back</span>
+                  <span className="text-[14px] whitespace-nowrap">
+                    {backArrow} {t.common.back}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -234,7 +255,7 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
                     />
                   )}
                   <span className="text-[13px] sm:text-[15px] leading-tight text-center">
-                    {isSaving ? 'Saving...' : 'Save & Complete Assessment ✓'}
+                    {isSaving ? t.common.saving : t.common.saveComplete}
                   </span>
                 </button>
               </div>
@@ -245,7 +266,7 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
                     role="status"
                     className="text-center text-[12px] leading-[16px] font-medium text-error"
                   >
-                    Complete all required demographics, admission, and chief complaint fields to continue.
+                    {t.validation.step2Footer}
                   </p>
                 )}
                 {currentStep === 3 && showStep3Validation && !isStep3Valid && (
@@ -253,24 +274,26 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
                     role="status"
                     className="text-center text-[12px] leading-[16px] font-medium text-error"
                   >
-                    Please complete Psychiatric History to continue.
+                    {t.validation.step3Footer}
                   </p>
                 )}
                 <div className="grid grid-cols-[auto_1fr] gap-3">
                   <button
                     type="button"
                     onClick={prevStep}
-                    className="inline-flex items-center justify-center gap-1 bg-surface-container-low text-on-surface border border-outline-variant font-semibold px-5 py-3.5 rounded-[14px] hover:bg-surface-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinical-teal transition-colors"
+                    className="inline-flex items-center justify-center gap-1 bg-surface-container-low text-on-surface border border-outline-variant font-semibold px-5 py-3.5 rounded-[14px] hover:bg-surface-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinical-teal transition-colors shrink-0 whitespace-nowrap"
                   >
-                    <span className="text-[15px] whitespace-nowrap">← Back</span>
+                    <span className="text-[15px] whitespace-nowrap">
+                      {backArrow} {t.common.back}
+                    </span>
                   </button>
                   <button
                     type="button"
                     onClick={nextStep}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary font-semibold px-6 py-3.5 rounded-[14px] shadow-[0_6px_20px_rgba(0,106,97,0.22)] hover:bg-on-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinical-teal focus-visible:ring-offset-2 transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary font-semibold px-6 py-3.5 rounded-[14px] shadow-[0_6px_20px_rgba(0,106,97,0.22)] hover:bg-on-primary-container active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinical-teal focus-visible:ring-offset-2 transition-colors whitespace-nowrap"
                   >
                     <span className="text-[15px] sm:text-[16px] whitespace-nowrap">
-                      Save &amp; Next →
+                      {t.common.saveNext} {forwardArrow}
                     </span>
                   </button>
                 </div>

@@ -1,4 +1,3 @@
-import { supabase } from '../lib/supabase';
 import { AssessmentData, createInitialAssessmentData } from '../types/assessment';
 
 const DRAFT_STORAGE_KEY = 'uor_adult_clinic_draft_v1';
@@ -118,8 +117,8 @@ export function deleteSavedAssessment(id: string): AssessmentData[] {
 }
 
 /**
- * Persists a completed patient assessment record to localStorage and Supabase.
- * Network or database errors are caught gracefully so PDF export is never blocked.
+ * Persists a completed patient assessment record locally to localStorage
+ * with zero network calls or database dependencies.
  */
 export async function saveAssessment(data: AssessmentData): Promise<SaveAssessmentResult> {
   const now = new Date().toISOString();
@@ -139,40 +138,10 @@ export async function saveAssessment(data: AssessmentData): Promise<SaveAssessme
     // Ignore storage errors
   }
 
-  let cloudSaved = false;
-  let saveWarning: string | undefined;
-
-  if (supabase) {
-    try {
-      const studentName = completedRecord.caseSetup.studentName.trim();
-      const patientName = completedRecord.historyTemplate.patientName.trim();
-      const { error } = await supabase.from('assessments').insert([
-        {
-          student_name: studentName,
-          patient_name: patientName,
-          data: completedRecord,
-        },
-      ]);
-
-      if (error) {
-        console.warn('Supabase assessment insert failed:', error.message);
-        saveWarning =
-          'Saved locally on this device. Cloud backup could not be completed, but you can still download the PDF.';
-      } else {
-        cloudSaved = true;
-      }
-    } catch (err) {
-      console.warn('Supabase network error while saving assessment:', err);
-      saveWarning =
-        'Saved locally on this device. Cloud backup failed due to a network issue, but you can still download the PDF.';
-    }
-  }
-
   return {
     success: true,
     record: completedRecord,
     savedAt: now,
-    cloudSaved,
-    saveWarning,
+    cloudSaved: false,
   };
 }

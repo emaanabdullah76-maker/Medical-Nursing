@@ -5,6 +5,7 @@ import {
   PSYCHIATRIC_CONDITIONS,
 } from '../../data/clinicalConstants';
 import { useAssessment } from '../../context/AssessmentContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { createId, type MedicationRoute } from '../../types/assessment';
 
 export function Step3MedicalDrugHistory() {
@@ -14,6 +15,7 @@ export function Step3MedicalDrugHistory() {
     showStep3Validation,
     isStep3Valid,
   } = useAssessment();
+  const { t } = useLanguage();
   const mdh = assessmentData.medicalDrugHistory;
   const missingPsych = showStep3Validation && !isStep3Valid;
 
@@ -151,9 +153,7 @@ export function Step3MedicalDrugHistory() {
           <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">
             error
           </span>
-          <span>
-            Please complete Psychiatric History before continuing (select applicable conditions or None).
-          </span>
+          <span>{t.validation.step3Banner}</span>
         </div>
       )}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
@@ -164,17 +164,17 @@ export function Step3MedicalDrugHistory() {
         >
           <header className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-outline-variant/60">
             <h2 id="pmh-title" className="text-[17px] leading-[22px] font-semibold text-on-surface">
-              Past Medical History
+              {t.step3.pmhTitle}
             </h2>
             <span className="text-[12px] font-semibold text-on-secondary-container bg-secondary-container px-2.5 py-0.5 rounded-full border border-outline-variant/60">
-              Mnemonic: JAM THREADS
+              {t.step3.pmhBadge}
             </span>
           </header>
 
           <div
             className="grid grid-cols-2 gap-1.5"
             role="group"
-            aria-label="Past Medical History Conditions"
+            aria-label={t.step3.pmhTitle}
           >
             {PMH_JAM_THREADS.map((condition) => {
               const active = mdh.pmhConditions.includes(condition);
@@ -184,13 +184,15 @@ export function Step3MedicalDrugHistory() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => togglePmh(condition)}
-                  className={`flex items-center justify-between gap-1.5 px-3 py-2.5 min-w-0 min-h-[42px] rounded-xl border text-left transition-colors ${
+                  className={`flex items-center justify-between gap-1.5 px-3 py-2.5 min-w-0 min-h-[42px] rounded-xl border text-start transition-colors ${
                     active
                       ? 'bg-primary-container border-clinical-teal text-on-primary-container'
                       : 'bg-surface-container-low border-outline-variant text-on-surface hover:border-outline'
                   }`}
                 >
-                  <span className="text-[13px] min-w-0 leading-tight break-words">{condition}</span>
+                  <span className="text-[13px] min-w-0 leading-tight break-words">
+                    {t.step3.pmhConditions[condition] || condition}
+                  </span>
                   <span
                     className={`material-symbols-outlined text-[18px] shrink-0 ${
                       active ? 'text-primary' : 'text-outline'
@@ -217,7 +219,7 @@ export function Step3MedicalDrugHistory() {
                   },
                 }))
               }
-              placeholder="Other chronic condition or note..."
+              placeholder={t.step3.pmhExtraPlaceholder}
               className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3.5 py-2.5 rounded-xl border border-outline-variant focus:bg-surface-container-lowest focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none"
             />
           )}
@@ -239,7 +241,7 @@ export function Step3MedicalDrugHistory() {
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 add
               </span>
-              <span className="text-[13px] font-semibold">Add extra note / condition</span>
+              <span className="text-[13px] font-semibold">{t.step3.addExtraNote}</span>
             </button>
           )}
         </section>
@@ -257,13 +259,13 @@ export function Step3MedicalDrugHistory() {
               medical_services
             </span>
             <h2 id="psh-title" className="text-[17px] leading-[22px] font-semibold text-on-surface">
-              Surgical &amp; Hospitalization
+              {t.step3.surgicalTitle}
             </h2>
           </header>
 
           <label className="w-full flex flex-col gap-1">
             <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-              Past Surgical History (PSH)
+              {t.step3.pshLabel}
             </span>
             <textarea
               rows={2}
@@ -277,14 +279,14 @@ export function Step3MedicalDrugHistory() {
                   },
                 }))
               }
-              placeholder="List previous surgeries, procedures, and year (e.g., Appendectomy – 2019)..."
+              placeholder={t.step3.pshPlaceholder}
               className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3.5 py-2.5 rounded-xl border border-outline-variant focus:bg-surface-container-lowest focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none transition-colors resize-y"
             />
           </label>
 
           <div className="pt-3 border-t border-outline-variant/60 flex flex-col gap-2.5">
             <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-              Hospitalization History
+              {t.step3.hospTitle}
             </span>
 
             <div className="flex flex-col gap-2.5">
@@ -298,22 +300,26 @@ export function Step3MedicalDrugHistory() {
                   }`}
                 >
                   <label className="flex flex-col gap-1 min-w-0">
-                    <span className="text-[12px] font-medium text-on-surface-variant">When</span>
+                    <span className="text-[12px] font-medium text-on-surface-variant">
+                      {t.step3.when}
+                    </span>
                     <input
                       type="text"
                       value={hosp.when}
                       onChange={(e) => updateHospitalization(hosp.id, 'when', e.target.value)}
-                      placeholder="Month / Year"
+                      placeholder={t.step3.whenPlaceholder}
                       className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3 py-2 rounded-xl border border-outline-variant focus:bg-surface-container-lowest focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none"
                     />
                   </label>
                   <label className="flex flex-col gap-1 min-w-0">
-                    <span className="text-[12px] font-medium text-on-surface-variant">Reason</span>
+                    <span className="text-[12px] font-medium text-on-surface-variant">
+                      {t.step3.reason}
+                    </span>
                     <input
                       type="text"
                       value={hosp.reason}
                       onChange={(e) => updateHospitalization(hosp.id, 'reason', e.target.value)}
-                      placeholder="Diagnosis or reason"
+                      placeholder={t.step3.reasonPlaceholder}
                       className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3 py-2 rounded-xl border border-outline-variant focus:bg-surface-container-lowest focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none"
                     />
                   </label>
@@ -321,7 +327,7 @@ export function Step3MedicalDrugHistory() {
                     <button
                       type="button"
                       onClick={() => removeHospitalization(hosp.id)}
-                      aria-label={`Remove hospitalization entry ${idx + 1}`}
+                      aria-label={`${t.common.remove} ${idx + 1}`}
                       className="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-error shrink-0"
                     >
                       <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -341,7 +347,7 @@ export function Step3MedicalDrugHistory() {
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 add
               </span>
-              <span className="text-[13px] font-semibold">Add another hospitalization</span>
+              <span className="text-[13px] font-semibold">{t.step3.addHosp}</span>
             </button>
           </div>
         </section>
@@ -360,14 +366,12 @@ export function Step3MedicalDrugHistory() {
               id="psych-title"
               className="text-[17px] leading-[22px] font-semibold text-on-surface"
             >
-              Psychiatric History <span className="text-error" aria-hidden="true">*</span>
+              {t.step3.psychTitle} <span className="text-error" aria-hidden="true">*</span>
             </h2>
-            <p className="text-[13px] text-on-surface-variant">
-              Mental health condition (select at least one or None)
-            </p>
+            <p className="text-[13px] text-on-surface-variant">{t.step3.psychSubtitle}</p>
           </header>
 
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Psychiatric History">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={t.step3.psychTitle}>
             {['None', ...PSYCHIATRIC_CONDITIONS].map((cond) => {
               const active = mdh.psychiatricConditions.includes(cond);
               return (
@@ -392,14 +396,14 @@ export function Step3MedicalDrugHistory() {
                   >
                     {active ? 'check_circle' : 'radio_button_unchecked'}
                   </span>
-                  <span>{cond}</span>
+                  <span>{t.step3.psychConditions[cond] || cond}</span>
                 </button>
               );
             })}
           </div>
           {missingPsych && (
             <span className="text-[12px] leading-[16px] text-error font-medium">
-              Psychiatric history is required (choose a condition or select None).
+              {t.validation.psychRequired}
             </span>
           )}
         </section>
@@ -410,26 +414,28 @@ export function Step3MedicalDrugHistory() {
           className="bg-surface-container-lowest rounded-[18px] p-4 shadow-[0_6px_24px_rgba(0,0,0,0.06)] border border-outline-variant/60 flex flex-col gap-3"
         >
           <h2 id="family-allergy-title" className="sr-only">
-            Family &amp; Allergy History
+            {t.step3.familyHistory} &amp; {t.step3.allergyHistory}
           </h2>
 
           {/* Family History */}
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[15px] font-semibold text-on-surface">Family History</span>
+              <span className="text-[15px] font-semibold text-on-surface">
+                {t.step3.familyHistory}
+              </span>
               <div
                 className="grid grid-cols-2 gap-1 bg-surface-container-low p-1 rounded-xl border border-outline-variant"
                 role="radiogroup"
-                aria-label="Family History"
+                aria-label={t.step3.familyHistory}
               >
                 {[
-                  { label: 'No', val: false },
-                  { label: 'Yes', val: true },
+                  { label: t.common.no, val: false },
+                  { label: t.common.yes, val: true },
                 ].map((opt) => {
                   const active = mdh.familyHistoryHas === opt.val;
                   return (
                     <button
-                      key={opt.label}
+                      key={String(opt.val)}
                       type="button"
                       role="radio"
                       aria-checked={active}
@@ -468,7 +474,7 @@ export function Step3MedicalDrugHistory() {
                     },
                   }))
                 }
-                placeholder="Specify hereditary or family conditions (e.g., Diabetes in father, HTN in mother)..."
+                placeholder={t.step3.familyPlaceholder}
                 className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3.5 py-2 rounded-xl border border-outline-variant focus:bg-surface-container-lowest focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none resize-y"
               />
             )}
@@ -477,12 +483,14 @@ export function Step3MedicalDrugHistory() {
           {/* Allergy History */}
           <div className="pt-3 border-t border-outline-variant/60 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[15px] font-semibold text-on-surface">Allergy History</span>
+              <span className="text-[15px] font-semibold text-on-surface">
+                {t.step3.allergyHistory}
+              </span>
               <span className="inline-flex items-center gap-1 bg-error/10 text-error border border-error/30 px-2.5 py-0.5 rounded-full text-[12px] font-semibold">
                 <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
                   warning
                 </span>
-                <span>Safety Check</span>
+                <span>{t.step3.safetyCheck}</span>
               </span>
             </div>
 
@@ -493,7 +501,7 @@ export function Step3MedicalDrugHistory() {
                   htmlFor="food-allergy-input"
                   className="text-[13px] font-semibold text-on-surface"
                 >
-                  Food Allergy
+                  {t.step3.foodAllergy}
                 </label>
                 <button
                   type="button"
@@ -512,7 +520,7 @@ export function Step3MedicalDrugHistory() {
                       : 'bg-surface-container-low border-outline-variant text-on-surface-variant hover:border-clinical-teal'
                   }`}
                 >
-                  None
+                  {t.common.none}
                 </button>
               </div>
               <input
@@ -528,7 +536,7 @@ export function Step3MedicalDrugHistory() {
                     },
                   }))
                 }
-                placeholder="e.g., Shellfish, Nuts, or None"
+                placeholder={t.step3.foodAllergyPlaceholder}
                 className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3.5 py-2.5 rounded-xl border border-outline-variant focus:bg-surface-container-lowest focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none"
               />
             </div>
@@ -540,7 +548,7 @@ export function Step3MedicalDrugHistory() {
                   htmlFor="drug-allergy-input"
                   className="text-[13px] font-semibold text-on-surface"
                 >
-                  Drug Allergy
+                  {t.step3.drugAllergy}
                 </label>
                 <button
                   type="button"
@@ -559,7 +567,7 @@ export function Step3MedicalDrugHistory() {
                       : 'bg-surface-container-low border-outline-variant text-on-surface-variant hover:border-clinical-teal'
                   }`}
                 >
-                  None
+                  {t.common.none}
                 </button>
               </div>
               <input
@@ -575,7 +583,7 @@ export function Step3MedicalDrugHistory() {
                     },
                   }))
                 }
-                placeholder="e.g., Penicillin, NSAIDs, or NKDA"
+                placeholder={t.step3.drugAllergyPlaceholder}
                 className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3.5 py-2.5 rounded-xl border border-outline-variant focus:bg-surface-container-lowest focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none"
               />
             </div>
@@ -596,7 +604,7 @@ export function Step3MedicalDrugHistory() {
             id="drug-history-title"
             className="text-[17px] leading-[22px] font-semibold text-on-surface"
           >
-            Drug History
+            {t.step3.drugHistoryTitle}
           </h2>
         </header>
 
@@ -608,7 +616,7 @@ export function Step3MedicalDrugHistory() {
             >
               <div className="flex items-center justify-between">
                 <span className="text-[12px] font-semibold text-primary">
-                  Medication #{idx + 1}
+                  {t.step3.medicationNum(idx + 1)}
                 </span>
                 {mdh.medications.length > 1 && (
                   <button
@@ -616,65 +624,65 @@ export function Step3MedicalDrugHistory() {
                     onClick={() => removeMedication(med.id)}
                     className="text-[12px] font-semibold text-error hover:bg-error/10 px-2.5 py-1 min-h-[32px] rounded-md transition-colors"
                   >
-                    Remove
+                    {t.common.remove}
                   </button>
                 )}
               </div>
 
               <label className="flex flex-col gap-1">
-                <span className="text-[12px] font-medium text-on-surface">Name of drug</span>
+                <span className="text-[12px] font-medium text-on-surface">{t.step3.drugName}</span>
                 <input
                   type="text"
                   value={med.name}
                   onChange={(e) => updateMedication(med.id, 'name', e.target.value)}
-                  placeholder="e.g., Lisinopril"
+                  placeholder={t.step3.drugNamePlaceholder}
                   className="w-full bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3 py-2 rounded-xl border border-outline-variant focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none"
                 />
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="text-[12px] font-medium text-on-surface">Group</span>
+                <span className="text-[12px] font-medium text-on-surface">{t.step3.drugGroup}</span>
                 <input
                   type="text"
                   value={med.group}
                   onChange={(e) => updateMedication(med.id, 'group', e.target.value)}
-                  placeholder="e.g., ACE Inhibitor"
+                  placeholder={t.step3.drugGroupPlaceholder}
                   className="w-full bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3 py-2 rounded-xl border border-outline-variant focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none"
                 />
               </label>
 
               <div className="grid grid-cols-2 gap-2">
                 <label className="flex flex-col gap-1">
-                  <span className="text-[12px] font-medium text-on-surface">Dosage</span>
+                  <span className="text-[12px] font-medium text-on-surface">{t.step3.dosage}</span>
                   <input
                     type="text"
                     value={med.dosage}
                     onChange={(e) => updateMedication(med.id, 'dosage', e.target.value)}
-                    placeholder="e.g., 10 mg"
+                    placeholder={t.step3.dosagePlaceholder}
                     className="w-full bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3 py-2 rounded-xl border border-outline-variant focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none"
                   />
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-[12px] font-medium text-on-surface">Frequency</span>
+                  <span className="text-[12px] font-medium text-on-surface">
+                    {t.step3.frequency}
+                  </span>
                   <input
                     type="text"
                     value={med.frequency}
                     onChange={(e) => updateMedication(med.id, 'frequency', e.target.value)}
-                    placeholder="e.g., Once daily"
+                    placeholder={t.step3.frequencyPlaceholder}
                     className="w-full bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3 py-2 rounded-xl border border-outline-variant focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none"
                   />
                 </label>
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-[12px] font-medium text-on-surface">
-                  Route of administration
-                </span>
+                <span className="text-[12px] font-medium text-on-surface">{t.step3.route}</span>
                 <div
                   className="flex flex-wrap gap-1.5"
                   role="radiogroup"
-                  aria-label={`Route of administration for Medication ${idx + 1}`}
+                  aria-label={`${t.step3.route} - ${t.step3.medicationNum(idx + 1)}`}
                 >
                   {MEDICATION_ROUTES.map((route: MedicationRoute) => {
                     const active = med.route === route;
@@ -691,7 +699,7 @@ export function Step3MedicalDrugHistory() {
                             : 'bg-surface-container-lowest border-outline-variant text-on-surface-variant hover:border-clinical-teal'
                         }`}
                       >
-                        {route}
+                        {t.step3.routeOptions[route] || route}
                       </button>
                     );
                   })}
@@ -700,13 +708,13 @@ export function Step3MedicalDrugHistory() {
 
               <label className="flex flex-col gap-1">
                 <span className="text-[12px] font-medium text-on-surface">
-                  Description / Note
+                  {t.step3.drugNote}
                 </span>
                 <input
                   type="text"
                   value={med.note ?? ''}
                   onChange={(e) => updateMedication(med.id, 'note', e.target.value)}
-                  placeholder="e.g., After meals, adherence or clinical note..."
+                  placeholder={t.step3.drugNotePlaceholder}
                   className="w-full bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3 py-2 rounded-xl border border-outline-variant focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none"
                 />
               </label>
@@ -722,7 +730,7 @@ export function Step3MedicalDrugHistory() {
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
             add
           </span>
-          <span className="text-[13px]">Add Another Drug</span>
+          <span className="text-[13px]">{t.step3.addDrug}</span>
         </button>
       </section>
     </div>

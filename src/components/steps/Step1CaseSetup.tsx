@@ -1,10 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CASE_WORKFLOW_SECTIONS } from '../../data/clinicalConstants';
 import { useAssessment } from '../../context/AssessmentContext';
-import {
-  isBlockedStudentName,
-  STUDENT_NAME_ERROR,
-} from '../../utils/studentNameValidator';
+import { useLanguage } from '../../context/LanguageContext';
+import { isBlockedStudentName } from '../../utils/studentNameValidator';
 
 interface Step1CaseSetupProps {
   onOpenSaved: () => void;
@@ -18,6 +15,7 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
     showStep1Validation,
     resetAssessment,
   } = useAssessment();
+  const { t } = useLanguage();
   const { caseSetup } = assessmentData;
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
@@ -33,8 +31,8 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
   const missingSupervisor = showStep1Validation && !caseSetup.supervisor.trim();
   const missingStudent = showStep1Validation && !caseSetup.studentName.trim();
   const studentNameError = useMemo(
-    () => (isBlockedStudentName(caseSetup.studentName) ? STUDENT_NAME_ERROR : ''),
-    [caseSetup.studentName]
+    () => (isBlockedStudentName(caseSetup.studentName) ? t.validation.step1InvalidStudent : ''),
+    [caseSetup.studentName, t.validation.step1InvalidStudent]
   );
   const studentInvalid = missingStudent || Boolean(studentNameError);
   const missingDate = showStep1Validation && !caseSetup.date.trim();
@@ -53,7 +51,7 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
     <div className="flex flex-col gap-3">
       {/* Elevated Header Card */}
       <section
-        aria-label="Clinic Header"
+        aria-label={t.common.adultClinic}
         className="bg-surface-container-lowest rounded-[18px] p-4 shadow-[0_6px_24px_rgba(0,0,0,0.06)] border border-outline-variant/60 flex flex-col gap-2"
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -61,14 +59,14 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
             <div className="relative shrink-0">
               <div
                 className="w-11 h-11 rounded-full bg-secondary-container border border-outline-variant flex items-center justify-center text-secondary"
-                aria-label="University of Raparin — College of Nursing Emblem"
+                aria-label={`${t.common.university} — ${t.common.college}`}
               >
                 <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
                   school
                 </span>
               </div>
               <div
-                className="w-5 h-5 rounded-full bg-clinical-teal text-on-primary flex items-center justify-center border-2 border-surface-container-lowest absolute -bottom-0.5 -right-0.5 shadow-sm"
+                className="w-5 h-5 rounded-full bg-clinical-teal text-on-primary flex items-center justify-center border-2 border-surface-container-lowest absolute -bottom-0.5 -end-0.5 shadow-sm"
                 aria-hidden="true"
               >
                 <span className="material-symbols-outlined material-symbols-filled text-[12px]">
@@ -79,15 +77,15 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
 
             <div className="flex flex-col min-w-0">
               <span className="text-[13px] leading-[18px] font-semibold text-secondary">
-                University of Raparin
+                {t.common.university}
               </span>
               <span className="text-[12px] leading-[16px] font-medium text-on-surface-variant">
-                College of Nursing
+                {t.common.college}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 ml-auto">
+          <div className="flex items-center gap-2 shrink-0 ms-auto">
             {savedAssessments.length > 0 && (
               <button
                 type="button"
@@ -97,7 +95,7 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   folder_open
                 </span>
-                <span>Saved ({savedAssessments.length})</span>
+                <span>{t.common.savedShort(savedAssessments.length)}</span>
               </button>
             )}
 
@@ -107,17 +105,17 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
               className="inline-flex items-center gap-1 px-3 py-2 min-h-[36px] rounded-full bg-red-50/80 border border-red-200/80 text-[12px] font-semibold text-red-700 hover:bg-red-100/80 active:scale-[0.98] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
             >
               <span aria-hidden="true">↻</span>
-              <span>New Patient</span>
+              <span>{t.common.newPatient}</span>
             </button>
           </div>
         </div>
 
         <div className="flex flex-col gap-1 pt-2 border-t border-outline-variant/60">
           <h1 className="text-[28px] leading-[34px] tracking-[-0.4px] font-bold text-on-surface text-balance">
-            Adult Clinic
+            {t.common.adultClinic}
           </h1>
           <p className="text-[14px] leading-[20px] text-on-surface-variant text-pretty">
-            2nd Stage History Taking — Systematic Patient Information
+            {t.common.subtitleStage}
           </p>
         </div>
       </section>
@@ -136,14 +134,14 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
               id="assessment-sections-title"
               className="text-[15px] leading-[20px] font-semibold text-on-primary-container"
             >
-              Assessment Sections
+              {t.step1.sectionsTitle}
             </h2>
           </div>
 
           <ul className="grid grid-cols-1 gap-1.5 flex-1">
-            {CASE_WORKFLOW_SECTIONS.map((label) => (
+            {t.step1.workflowItems.map((label, idx) => (
               <li
-                key={label}
+                key={idx}
                 className="flex items-center bg-surface-container-lowest/85 px-3 py-2 rounded-lg border border-outline-variant/50"
               >
                 <span className="text-[13px] leading-[18px] text-on-surface">{label}</span>
@@ -162,10 +160,10 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
               id="case-details-title"
               className="text-[17px] leading-[22px] font-semibold text-on-surface"
             >
-              Case &amp; Student Details
+              {t.step1.caseDetailsTitle}
             </h2>
             <p className="text-[13px] leading-[18px] text-on-surface-variant">
-              Enter supervisor, student name, and date before starting assessment
+              {t.step1.caseDetailsDesc}
             </p>
           </header>
 
@@ -177,9 +175,7 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
               <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">
                 error
               </span>
-              <span>
-                All three fields (Supervisor, Student Name, and Date) are required before continuing.
-              </span>
+              <span>{t.validation.step1Banner}</span>
             </div>
           )}
 
@@ -187,12 +183,12 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
             {/* Supervisor */}
             <label className="w-full flex flex-col gap-1.5">
               <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-                Supervisor <span className="text-error" aria-hidden="true">*</span>
+                {t.step1.supervisor} <span className="text-error" aria-hidden="true">*</span>
               </span>
               <div className="relative flex items-center">
                 <span
                   aria-hidden="true"
-                  className={`material-symbols-outlined text-[20px] absolute left-3.5 pointer-events-none ${
+                  className={`material-symbols-outlined text-[20px] absolute start-3.5 pointer-events-none ${
                     missingSupervisor ? 'text-error' : 'text-primary'
                   }`}
                 >
@@ -204,8 +200,8 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
                   aria-invalid={missingSupervisor}
                   value={caseSetup.supervisor}
                   onChange={(e) => updateField('supervisor', e.target.value)}
-                  placeholder="Dr. Name"
-                  className={`w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] pl-10 pr-3.5 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
+                  placeholder={t.step1.supervisorPlaceholder}
+                  className={`w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] ps-10 pe-3.5 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
                     missingSupervisor
                       ? 'border-error focus:border-error focus:ring-error/20'
                       : 'border-outline-variant focus:border-clinical-teal focus:ring-clinical-teal/20'
@@ -214,7 +210,7 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
               </div>
               {missingSupervisor && (
                 <span className="text-[12px] leading-[16px] text-error font-medium">
-                  Supervisor name is required.
+                  {t.validation.supervisorRequired}
                 </span>
               )}
             </label>
@@ -222,12 +218,12 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
             {/* Student Name */}
             <label className="w-full flex flex-col gap-1.5">
               <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-                Student Name <span className="text-error" aria-hidden="true">*</span>
+                {t.step1.studentName} <span className="text-error" aria-hidden="true">*</span>
               </span>
               <div className="relative flex items-center">
                 <span
                   aria-hidden="true"
-                  className={`material-symbols-outlined text-[20px] absolute left-3.5 pointer-events-none ${
+                  className={`material-symbols-outlined text-[20px] absolute start-3.5 pointer-events-none ${
                     studentNameError
                       ? 'text-red-500'
                       : missingStudent
@@ -243,8 +239,8 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
                   aria-invalid={studentInvalid}
                   value={caseSetup.studentName}
                   onChange={(e) => updateField('studentName', e.target.value)}
-                  placeholder="Enter full name"
-                  className={`w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] pl-10 pr-3.5 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
+                  placeholder={t.step1.studentPlaceholder}
+                  className={`w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] ps-10 pe-3.5 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
                     studentNameError
                       ? 'border-red-400 focus:border-red-400 focus:ring-red-200 bg-red-50/40'
                       : missingStudent
@@ -260,7 +256,7 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
               ) : (
                 missingStudent && (
                   <span className="text-[12px] leading-[16px] text-error font-medium">
-                    Student name is required.
+                    {t.validation.studentRequired}
                   </span>
                 )
               )}
@@ -269,12 +265,12 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
             {/* Date */}
             <label className="w-full flex flex-col gap-1.5">
               <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-                Date <span className="text-error" aria-hidden="true">*</span>
+                {t.step1.date} <span className="text-error" aria-hidden="true">*</span>
               </span>
               <div className="relative flex items-center">
                 <span
                   aria-hidden="true"
-                  className={`material-symbols-outlined text-[20px] absolute left-3.5 pointer-events-none ${
+                  className={`material-symbols-outlined text-[20px] absolute start-3.5 pointer-events-none ${
                     missingDate ? 'text-error' : 'text-primary'
                   }`}
                 >
@@ -286,7 +282,7 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
                   aria-invalid={missingDate}
                   value={caseSetup.date}
                   onChange={(e) => updateField('date', e.target.value)}
-                  className={`w-full bg-surface-container-low text-on-surface text-[14px] tabular-nums pl-10 pr-3.5 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
+                  className={`w-full bg-surface-container-low text-on-surface text-[14px] tabular-nums ps-10 pe-3.5 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
                     missingDate
                       ? 'border-error focus:border-error focus:ring-error/20'
                       : 'border-outline-variant focus:border-clinical-teal focus:ring-clinical-teal/20'
@@ -295,7 +291,7 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
               </div>
               {missingDate && (
                 <span className="text-[12px] leading-[16px] text-error font-medium">
-                  Assessment date is required.
+                  {t.validation.dateRequired}
                 </span>
               )}
             </label>
@@ -303,12 +299,12 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
             {/* Known Case */}
             <label className="w-full flex flex-col gap-1.5">
               <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-                Known Case
+                {t.step1.knownCase}
               </span>
               <div className="relative flex items-center">
                 <span
                   aria-hidden="true"
-                  className="material-symbols-outlined text-[20px] absolute left-3.5 pointer-events-none text-primary"
+                  className="material-symbols-outlined text-[20px] absolute start-3.5 pointer-events-none text-primary"
                 >
                   clinical_notes
                 </span>
@@ -316,8 +312,8 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
                   type="text"
                   value={caseSetup.knownCase ?? ''}
                   onChange={(e) => updateField('knownCase', e.target.value)}
-                  placeholder="e.g., Known case of HTN, DM (optional)"
-                  className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] pl-10 pr-3.5 py-2.5 rounded-xl border border-outline-variant focus:bg-surface-container-lowest focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none transition-colors"
+                  placeholder={t.step1.knownCasePlaceholder}
+                  className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] ps-10 pe-3.5 py-2.5 rounded-xl border border-outline-variant focus:bg-surface-container-lowest focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none transition-colors"
                 />
               </div>
             </label>
@@ -347,10 +343,10 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
                   id="reset-patient-dialog-title"
                   className="text-[16px] font-semibold text-on-surface"
                 >
-                  New Patient
+                  {t.step1.resetDialogTitle}
                 </h2>
                 <p className="text-[13px] leading-[19px] text-on-surface-variant">
-                  Start a new patient? This will clear all current entries.
+                  {t.step1.resetDialogBody}
                 </p>
               </div>
             </div>
@@ -361,7 +357,7 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
                 onClick={() => setShowResetConfirm(false)}
                 className="min-h-[42px] px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant text-[13px] font-semibold text-on-surface hover:bg-surface-container transition-colors"
               >
-                Cancel
+                {t.common.cancel}
               </button>
               <button
                 type="button"
@@ -371,7 +367,7 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
                 }}
                 className="min-h-[42px] px-4 py-2.5 rounded-xl bg-red-600 text-white text-[13px] font-semibold hover:bg-red-700 active:scale-[0.99] transition-colors"
               >
-                Clear &amp; Reset
+                {t.common.clearReset}
               </button>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AssessmentProvider, useAssessment } from './context/AssessmentContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { AssessmentSummaryView } from './components/AssessmentSummaryView';
 import { SavedAssessmentsModal } from './components/SavedAssessmentsModal';
 import { StepShell } from './components/StepShell';
@@ -74,8 +75,10 @@ function AdultClinicFlow() {
 
 export default function App() {
   return (
-    <AssessmentProvider>
-      <AdultClinicFlow />
-    </AssessmentProvider>
+    <LanguageProvider>
+      <AssessmentProvider>
+        <AdultClinicFlow />
+      </AssessmentProvider>
+    </LanguageProvider>
   );
 }

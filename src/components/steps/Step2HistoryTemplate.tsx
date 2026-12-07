@@ -7,6 +7,7 @@ import {
   SOCRATES_FIELDS,
 } from '../../data/clinicalConstants';
 import { useAssessment } from '../../context/AssessmentContext';
+import { useLanguage } from '../../context/LanguageContext';
 import type { BloodGroup, Gender, MaritalStatus, ModeOfArrival } from '../../types/assessment';
 
 export function Step2HistoryTemplate() {
@@ -16,6 +17,7 @@ export function Step2HistoryTemplate() {
     showStep2Validation,
     isStep2Valid,
   } = useAssessment();
+  const { t } = useLanguage();
   const ht = assessmentData.historyTemplate;
   const socrates = ht.socrates;
 
@@ -108,7 +110,7 @@ export function Step2HistoryTemplate() {
         type="button"
         aria-pressed={ht.hygieneConfirmed}
         onClick={() => updateHt('hygieneConfirmed', !ht.hygieneConfirmed)}
-        className={`w-full text-left rounded-[18px] p-3 border shadow-[0_4px_16px_rgba(13,148,136,0.06)] flex items-center gap-3 transition-colors ${
+        className={`w-full text-start rounded-[18px] p-3 border shadow-[0_4px_16px_rgba(13,148,136,0.06)] flex items-center gap-3 transition-colors ${
           ht.hygieneConfirmed
             ? 'bg-primary-container border-clinical-teal'
             : 'bg-primary-container/75 border-outline-variant hover:border-clinical-teal'
@@ -121,7 +123,7 @@ export function Step2HistoryTemplate() {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-[13px] leading-[18px] text-on-primary-container text-pretty">
-            Wash your hands. Introduce yourself, and ask permission to take a history.
+            {t.step2.hygieneReminder}
           </p>
         </div>
         <span
@@ -140,9 +142,7 @@ export function Step2HistoryTemplate() {
           <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">
             error
           </span>
-          <span>
-            Please fill in all required Patient Demographics, Admission Information, and Chief Complaint fields before continuing. (Mode of Arrival, Arrival Notes, and History of Presenting Complaint are optional.)
-          </span>
+          <span>{t.validation.step2Banner}</span>
         </div>
       )}
 
@@ -161,14 +161,14 @@ export function Step2HistoryTemplate() {
               id="demographics-title"
               className="text-[17px] leading-[22px] font-semibold text-on-surface"
             >
-              Patient Demographics
+              {t.step2.demographicsTitle}
             </h2>
           </header>
 
           {/* Patient Name */}
           <label className="w-full flex flex-col gap-1">
             <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-              Patient Name <span className="text-error" aria-hidden="true">*</span>
+              {t.step2.patientName} <span className="text-error" aria-hidden="true">*</span>
             </span>
             <input
               type="text"
@@ -176,7 +176,7 @@ export function Step2HistoryTemplate() {
               aria-invalid={missingPatientName}
               value={ht.patientName}
               onChange={(e) => updateHt('patientName', e.target.value)}
-              placeholder="Enter patient full name"
+              placeholder={t.step2.patientNamePlaceholder}
               className={`w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] px-3.5 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
                 missingPatientName
                   ? 'border-error focus:border-error focus:ring-error/20'
@@ -185,7 +185,7 @@ export function Step2HistoryTemplate() {
             />
             {missingPatientName && (
               <span className="text-[12px] leading-[16px] text-error font-medium">
-                Patient name is required.
+                {t.validation.patientNameRequired}
               </span>
             )}
           </label>
@@ -194,14 +194,14 @@ export function Step2HistoryTemplate() {
           <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] gap-3 items-start">
             <div className="flex flex-col gap-1 min-w-0">
               <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-                Gender <span className="text-error" aria-hidden="true">*</span>
+                {t.step2.gender} <span className="text-error" aria-hidden="true">*</span>
               </span>
               <div
                 className={`grid grid-cols-2 gap-1 bg-surface-container-low p-1 rounded-xl border ${
                   missingGender ? 'border-error' : 'border-outline-variant'
                 }`}
                 role="radiogroup"
-                aria-label="Gender"
+                aria-label={t.step2.gender}
               >
                 {(['male', 'female'] as Gender[]).map((g) => {
                   const active = ht.gender === g;
@@ -223,21 +223,23 @@ export function Step2HistoryTemplate() {
                           active ? 'bg-clinical-teal' : 'border border-outline'
                         }`}
                       />
-                      <span className="capitalize truncate">{g}</span>
+                      <span className="capitalize truncate">
+                        {g === 'male' ? t.step2.male : t.step2.female}
+                      </span>
                     </button>
                   );
                 })}
               </div>
               {missingGender && (
                 <span className="text-[12px] leading-[16px] text-error font-medium">
-                  Gender is required.
+                  {t.validation.genderRequired}
                 </span>
               )}
             </div>
 
             <label className="flex flex-col gap-1 min-w-0">
               <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-                Age <span className="text-error" aria-hidden="true">*</span>
+                {t.step2.age} <span className="text-error" aria-hidden="true">*</span>
               </span>
               <div className="relative flex items-center">
                 <input
@@ -250,19 +252,19 @@ export function Step2HistoryTemplate() {
                   value={ht.age}
                   onChange={(e) => updateHt('age', e.target.value)}
                   placeholder="45"
-                  className={`w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] tabular-nums pl-3.5 pr-10 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
+                  className={`w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] tabular-nums ps-3.5 pe-12 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
                     missingAge
                       ? 'border-error focus:border-error focus:ring-error/20'
                       : 'border-outline-variant focus:border-clinical-teal focus:ring-clinical-teal/20'
                   }`}
                 />
-                <span className="text-[12px] font-medium text-on-surface-variant absolute right-3 pointer-events-none">
-                  yrs
+                <span className="text-[12px] font-medium text-on-surface-variant absolute end-3 pointer-events-none">
+                  {t.common.yrs}
                 </span>
               </div>
               {missingAge && (
                 <span className="text-[12px] leading-[16px] text-error font-medium">
-                  Age is required.
+                  {t.validation.ageRequired}
                 </span>
               )}
             </label>
@@ -271,9 +273,9 @@ export function Step2HistoryTemplate() {
           {/* Marital Status */}
           <div className="flex flex-col gap-1">
             <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-              Marital Status <span className="text-error" aria-hidden="true">*</span>
+              {t.step2.maritalStatus} <span className="text-error" aria-hidden="true">*</span>
             </span>
-            <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Marital Status">
+            <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label={t.step2.maritalStatus}>
               {MARITAL_STATUS_OPTIONS.map((status: MaritalStatus) => {
                 const active = ht.maritalStatus === status;
                 return (
@@ -283,7 +285,7 @@ export function Step2HistoryTemplate() {
                     role="radio"
                     aria-checked={active}
                     onClick={() => updateHt('maritalStatus', status)}
-                    className={`flex items-center gap-2 px-3 py-2 min-h-[40px] rounded-xl border text-left transition-colors ${
+                    className={`flex items-center gap-2 px-3 py-2 min-h-[40px] rounded-xl border text-start transition-colors ${
                       active
                         ? 'bg-primary-container border-clinical-teal text-on-primary-container'
                         : missingMaritalStatus
@@ -296,14 +298,14 @@ export function Step2HistoryTemplate() {
                         active ? 'bg-clinical-teal' : 'border border-outline'
                       }`}
                     />
-                    <span className="text-[13px]">{status}</span>
+                    <span className="text-[13px]">{t.step2.maritalOptions[status] || status}</span>
                   </button>
                 );
               })}
             </div>
             {missingMaritalStatus && (
               <span className="text-[12px] leading-[16px] text-error font-medium">
-                Marital status is required.
+                {t.validation.maritalRequired}
               </span>
             )}
           </div>
@@ -312,7 +314,7 @@ export function Step2HistoryTemplate() {
           <div className="grid grid-cols-2 gap-3 items-start">
             <label className="flex flex-col gap-1 min-w-0">
               <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-                Education Level <span className="text-error" aria-hidden="true">*</span>
+                {t.step2.educationLevel} <span className="text-error" aria-hidden="true">*</span>
               </span>
               <select
                 required
@@ -327,20 +329,20 @@ export function Step2HistoryTemplate() {
               >
                 {EDUCATION_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
-                    {opt.label}
+                    {t.step2.educationOptions[opt.value] || opt.label}
                   </option>
                 ))}
               </select>
               {missingEducation && (
                 <span className="text-[12px] leading-[16px] text-error font-medium">
-                  Education level is required.
+                  {t.validation.educationRequired}
                 </span>
               )}
             </label>
 
             <label className="flex flex-col gap-1 min-w-0">
               <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-                Occupation <span className="text-error" aria-hidden="true">*</span>
+                {t.step2.occupation} <span className="text-error" aria-hidden="true">*</span>
               </span>
               <input
                 type="text"
@@ -348,7 +350,7 @@ export function Step2HistoryTemplate() {
                 aria-invalid={missingOccupation}
                 value={ht.occupation}
                 onChange={(e) => updateHt('occupation', e.target.value)}
-                placeholder="e.g., Teacher"
+                placeholder={t.step2.occupationPlaceholder}
                 className={`w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] px-3 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
                   missingOccupation
                     ? 'border-error focus:border-error focus:ring-error/20'
@@ -357,7 +359,7 @@ export function Step2HistoryTemplate() {
               />
               {missingOccupation && (
                 <span className="text-[12px] leading-[16px] text-error font-medium">
-                  Occupation is required.
+                  {t.validation.occupationRequired}
                 </span>
               )}
             </label>
@@ -366,7 +368,7 @@ export function Step2HistoryTemplate() {
           {/* Residence */}
           <label className="w-full flex flex-col gap-1">
             <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-              Residence <span className="text-error" aria-hidden="true">*</span>
+              {t.step2.residence} <span className="text-error" aria-hidden="true">*</span>
             </span>
             <input
               type="text"
@@ -374,7 +376,7 @@ export function Step2HistoryTemplate() {
               aria-invalid={missingResidence}
               value={ht.residence}
               onChange={(e) => updateHt('residence', e.target.value)}
-              placeholder="City / District (e.g., Ranya, Sulaymaniyah)"
+              placeholder={t.step2.residencePlaceholder}
               className={`w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] px-3.5 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
                 missingResidence
                   ? 'border-error focus:border-error focus:ring-error/20'
@@ -383,7 +385,7 @@ export function Step2HistoryTemplate() {
             />
             {missingResidence && (
               <span className="text-[12px] leading-[16px] text-error font-medium">
-                Residence is required.
+                {t.validation.residenceRequired}
               </span>
             )}
           </label>
@@ -391,9 +393,9 @@ export function Step2HistoryTemplate() {
           {/* Blood Group */}
           <div className="flex flex-col gap-1">
             <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-              Blood Group <span className="text-error" aria-hidden="true">*</span>
+              {t.step2.bloodGroup} <span className="text-error" aria-hidden="true">*</span>
             </span>
-            <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="Blood Group">
+            <div dir="ltr" className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={t.step2.bloodGroup}>
               {BLOOD_GROUPS.map((bg: BloodGroup) => {
                 const active = ht.bloodGroup === bg;
                 return (
@@ -418,7 +420,7 @@ export function Step2HistoryTemplate() {
             </div>
             {missingBloodGroup && (
               <span className="text-[12px] leading-[16px] text-error font-medium">
-                Blood group is required.
+                {t.validation.bloodGroupRequired}
               </span>
             )}
           </div>
@@ -440,7 +442,7 @@ export function Step2HistoryTemplate() {
               id="admission-title"
               className="text-[17px] leading-[22px] font-semibold text-on-surface"
             >
-              Admission Information
+              {t.step2.admissionTitle}
             </h2>
           </header>
 
@@ -448,12 +450,12 @@ export function Step2HistoryTemplate() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
             <label className="flex flex-col gap-1 min-w-0">
               <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-                Date of Admission <span className="text-error" aria-hidden="true">*</span>
+                {t.step2.admissionDate} <span className="text-error" aria-hidden="true">*</span>
               </span>
               <div className="relative flex items-center">
                 <span
                   aria-hidden="true"
-                  className={`material-symbols-outlined text-[18px] absolute left-3 pointer-events-none ${
+                  className={`material-symbols-outlined text-[18px] absolute start-3 pointer-events-none ${
                     missingAdmissionDate ? 'text-error' : 'text-primary'
                   }`}
                 >
@@ -465,7 +467,7 @@ export function Step2HistoryTemplate() {
                   aria-invalid={missingAdmissionDate}
                   value={ht.admissionDate}
                   onChange={(e) => updateHt('admissionDate', e.target.value)}
-                  className={`w-full bg-surface-container-low text-on-surface text-[13px] tabular-nums pl-9 pr-2.5 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
+                  className={`w-full bg-surface-container-low text-on-surface text-[13px] tabular-nums ps-9 pe-2.5 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
                     missingAdmissionDate
                       ? 'border-error focus:border-error focus:ring-error/20'
                       : 'border-outline-variant focus:border-clinical-teal focus:ring-clinical-teal/20'
@@ -474,14 +476,14 @@ export function Step2HistoryTemplate() {
               </div>
               {missingAdmissionDate && (
                 <span className="text-[12px] leading-[16px] text-error font-medium">
-                  Admission date is required.
+                  {t.validation.admissionDateRequired}
                 </span>
               )}
             </label>
 
             <label className="flex flex-col gap-1 min-w-0">
               <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-                Hospital Ward <span className="text-error" aria-hidden="true">*</span>
+                {t.step2.hospitalWard} <span className="text-error" aria-hidden="true">*</span>
               </span>
               <input
                 type="text"
@@ -489,7 +491,7 @@ export function Step2HistoryTemplate() {
                 aria-invalid={missingHospitalWard}
                 value={ht.hospitalWard}
                 onChange={(e) => updateHt('hospitalWard', e.target.value)}
-                placeholder="e.g., Medical B"
+                placeholder={t.step2.hospitalWardPlaceholder}
                 className={`w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] px-3 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
                   missingHospitalWard
                     ? 'border-error focus:border-error focus:ring-error/20'
@@ -498,7 +500,7 @@ export function Step2HistoryTemplate() {
               />
               {missingHospitalWard && (
                 <span className="text-[12px] leading-[16px] text-error font-medium">
-                  Hospital ward is required.
+                  {t.validation.wardRequired}
                 </span>
               )}
             </label>
@@ -507,7 +509,7 @@ export function Step2HistoryTemplate() {
           {/* Admitting Physician */}
           <label className="w-full flex flex-col gap-1">
             <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-              Admitting Physician <span className="text-error" aria-hidden="true">*</span>
+              {t.step2.admittingPhysician} <span className="text-error" aria-hidden="true">*</span>
             </span>
             <input
               type="text"
@@ -515,7 +517,7 @@ export function Step2HistoryTemplate() {
               aria-invalid={missingAdmittingPhysician}
               value={ht.admittingPhysician}
               onChange={(e) => updateHt('admittingPhysician', e.target.value)}
-              placeholder="Dr. Name"
+              placeholder={t.step2.admittingPhysicianPlaceholder}
               className={`w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] px-3.5 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors ${
                 missingAdmittingPhysician
                   ? 'border-error focus:border-error focus:ring-error/20'
@@ -524,7 +526,7 @@ export function Step2HistoryTemplate() {
             />
             {missingAdmittingPhysician && (
               <span className="text-[12px] leading-[16px] text-error font-medium">
-                Admitting physician is required.
+                {t.validation.physicianRequired}
               </span>
             )}
           </label>
@@ -532,10 +534,12 @@ export function Step2HistoryTemplate() {
           {/* Mode of Arrival (Optional) */}
           <div className="flex flex-col gap-1.5">
             <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-              Mode of Arrival{' '}
-              <span className="text-[12px] font-normal text-on-surface-variant">(Optional)</span>
+              {t.step2.modeOfArrival}{' '}
+              <span className="text-[12px] font-normal text-on-surface-variant">
+                {t.common.optional}
+              </span>
             </span>
-            <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Mode of Arrival">
+            <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={t.step2.modeOfArrival}>
               {ARRIVAL_MODES.map((mode: ModeOfArrival) => {
                 const active = ht.modeOfArrival === mode;
                 return (
@@ -556,7 +560,7 @@ export function Step2HistoryTemplate() {
                         active ? 'bg-clinical-teal' : 'border border-outline'
                       }`}
                     />
-                    <span className="truncate">{mode}</span>
+                    <span className="truncate">{t.step2.arrivalModes[mode] || mode}</span>
                   </button>
                 );
               })}
@@ -565,7 +569,7 @@ export function Step2HistoryTemplate() {
               type="text"
               value={ht.arrivalNotes}
               onChange={(e) => updateHt('arrivalNotes', e.target.value)}
-              placeholder="Optional arrival notes (e.g., wheelchair, referred)"
+              placeholder={t.step2.arrivalNotesPlaceholder}
               className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3.5 py-2 rounded-xl border border-outline-variant focus:bg-surface-container-lowest focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none transition-colors"
             />
           </div>
@@ -573,7 +577,7 @@ export function Step2HistoryTemplate() {
           {/* History of Chief Complaint & Duration */}
           <label className="w-full flex flex-col gap-1">
             <span className="text-[13px] leading-[18px] font-semibold text-on-surface">
-              History of Chief Complaint &amp; Duration{' '}
+              {t.step2.chiefComplaintLabel}{' '}
               <span className="text-error" aria-hidden="true">*</span>
             </span>
             <textarea
@@ -582,7 +586,7 @@ export function Step2HistoryTemplate() {
               aria-invalid={missingChiefComplaint}
               value={ht.chiefComplaint}
               onChange={(e) => updateHt('chiefComplaint', e.target.value)}
-              placeholder="Summarize primary complaint and duration in patient's own words..."
+              placeholder={t.step2.chiefComplaintPlaceholder}
               className={`w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] px-3.5 py-2.5 rounded-xl border focus:bg-surface-container-lowest focus:ring-2 focus:outline-none transition-colors resize-y ${
                 missingChiefComplaint
                   ? 'border-error focus:border-error focus:ring-error/20'
@@ -591,7 +595,7 @@ export function Step2HistoryTemplate() {
             />
             {missingChiefComplaint && (
               <span className="text-[12px] leading-[16px] text-error font-medium">
-                History of chief complaint &amp; duration is required.
+                {t.validation.chiefComplaintRequired}
               </span>
             )}
           </label>
@@ -608,30 +612,35 @@ export function Step2HistoryTemplate() {
             id="socrates-title"
             className="text-[17px] leading-[22px] font-semibold text-on-surface text-balance"
           >
-            History of Presenting Complaint{' '}
-            <span className="text-[13px] font-normal text-on-surface-variant">(Optional)</span>
+            {t.step2.socratesTitle}{' '}
+            <span className="text-[13px] font-normal text-on-surface-variant">
+              {t.common.optional}
+            </span>
           </h2>
           <span className="text-[12px] font-semibold text-on-secondary-container bg-secondary-container px-2.5 py-0.5 rounded-full border border-outline-variant/60">
-            Mnemonic: SOCRATES
+            {t.step2.socratesBadge}
           </span>
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          {SOCRATES_FIELDS.map((field) => (
-            <label key={field.key} className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 text-[12px] font-semibold">
-                {field.letter}
-              </span>
-              <input
-                type="text"
-                aria-label={field.label}
-                value={socrates[field.key]}
-                onChange={(e) => updateSocratesField(field.key, e.target.value)}
-                placeholder={field.placeholder}
-                className="flex-1 min-w-0 bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3 py-2.5 rounded-xl border border-outline-variant focus:bg-surface-container-lowest focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none transition-colors"
-              />
-            </label>
-          ))}
+          {SOCRATES_FIELDS.map((field) => {
+            const loc = t.step2.socratesFields[field.key];
+            return (
+              <label key={field.key} className="flex items-center gap-2">
+                <span className="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 text-[12px] font-semibold">
+                  {field.letter}
+                </span>
+                <input
+                  type="text"
+                  aria-label={loc?.label || field.label}
+                  value={socrates[field.key]}
+                  onChange={(e) => updateSocratesField(field.key, e.target.value)}
+                  placeholder={loc?.placeholder || field.placeholder}
+                  className="flex-1 min-w-0 bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3 py-2.5 rounded-xl border border-outline-variant focus:bg-surface-container-lowest focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none transition-colors"
+                />
+              </label>
+            );
+          })}
 
           {/* S - Severity (0-10) */}
           <div className="md:col-span-2 flex items-center gap-2 pt-1">
@@ -639,7 +648,9 @@ export function Step2HistoryTemplate() {
               S
             </span>
             <div className="flex-1 min-w-0 bg-surface-container-low px-3 py-2.5 rounded-xl border border-outline-variant flex items-center gap-3">
-              <span className="text-[13px] text-on-surface-variant shrink-0">Severity</span>
+              <span className="text-[13px] text-on-surface-variant shrink-0">
+                {t.step2.severity}
+              </span>
               <input
                 type="range"
                 min={0}
@@ -657,10 +668,10 @@ export function Step2HistoryTemplate() {
                     },
                   }))
                 }
-                aria-label="Severity scale 0 to 10"
+                aria-label={t.step2.severity}
                 className="flex-1 accent-clinical-teal cursor-pointer"
               />
-              <span className="text-[13px] font-semibold text-primary tabular-nums shrink-0">
+              <span dir="ltr" className="text-[13px] font-semibold text-primary tabular-nums shrink-0">
                 {socrates.severity} / 10
               </span>
             </div>
@@ -676,13 +687,13 @@ export function Step2HistoryTemplate() {
                   type="text"
                   value={note}
                   onChange={(e) => updateExtraNote(idx, e.target.value)}
-                  placeholder="Additional clinical note..."
+                  placeholder={t.step2.extraNotePlaceholder}
                   className="flex-1 min-w-0 bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3.5 py-2 rounded-xl border border-outline-variant focus:bg-surface-container-lowest focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => removeExtraNote(idx)}
-                  aria-label="Remove extra note"
+                  aria-label={t.common.remove}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-error shrink-0"
                 >
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -702,7 +713,7 @@ export function Step2HistoryTemplate() {
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
             add
           </span>
-          <span className="text-[13px] font-semibold">Add extra bullet / note</span>
+          <span className="text-[13px] font-semibold">{t.step2.addExtraNote}</span>
         </button>
       </section>
     </div>

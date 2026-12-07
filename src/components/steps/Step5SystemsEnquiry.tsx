@@ -1,9 +1,11 @@
 import React from 'react';
 import { SYSTEMS_ENQUIRY_GROUPS, type SystemGroup } from '../../data/clinicalConstants';
 import { useAssessment } from '../../context/AssessmentContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 export function Step5SystemsEnquiry() {
   const { assessmentData, updateAssessment } = useAssessment();
+  const { t } = useLanguage();
   const se = assessmentData.systemsEnquiry;
 
   const toggleSymptom = (systemId: string, item: string) => {
@@ -20,22 +22,25 @@ export function Step5SystemsEnquiry() {
     }));
   };
 
-  const renderCell = (systemId: string, label: string) => {
-    const key = `${systemId}:${label}`;
+  const renderCell = (systemId: string, itemKey: string) => {
+    const key = `${systemId}:${itemKey}`;
     const active = Boolean(se.checkedSymptoms[key]);
+    const displayLabel = t.step5.systems[systemId]?.items[itemKey] || itemKey;
     return (
       <button
         key={key}
         type="button"
         aria-pressed={active}
-        onClick={() => toggleSymptom(systemId, label)}
-        className={`w-full min-h-[38px] px-2.5 py-1.5 flex items-center justify-between gap-1.5 text-left transition-colors ${
+        onClick={() => toggleSymptom(systemId, itemKey)}
+        className={`w-full min-h-[38px] px-2.5 py-1.5 flex items-center justify-between gap-1.5 text-start transition-colors ${
           active
             ? 'bg-primary-container/60 text-on-primary-container'
             : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
         }`}
       >
-        <span className="text-[12px] sm:text-[13px] leading-tight min-w-0 break-words">{label}</span>
+        <span className="text-[12px] sm:text-[13px] leading-tight min-w-0 break-words">
+          {displayLabel}
+        </span>
         <span
           aria-hidden="true"
           className={`material-symbols-outlined text-[16px] shrink-0 ${
@@ -48,44 +53,52 @@ export function Step5SystemsEnquiry() {
     );
   };
 
-  const renderHalfCard = (group: SystemGroup) => (
-    <section
-      key={group.id}
-      aria-label={group.title}
-      className="h-full min-w-0 bg-surface-container-lowest rounded-[18px] shadow-[0_4px_16px_rgba(0,0,0,0.06)] border border-outline-variant overflow-hidden flex flex-col"
-    >
-      <div className="bg-primary-container px-2.5 py-2 border-b border-outline-variant flex items-center justify-between gap-1">
-        <span className="text-[11px] sm:text-[12px] font-semibold text-on-primary-container tracking-wide min-w-0 break-words">
-          {group.title}
-        </span>
-        <span className="text-[11px] sm:text-[12px] font-semibold text-primary shrink-0">Yes</span>
-      </div>
-      <div className="divide-y divide-outline-variant flex-1 flex flex-col">
-        {group.items.map((item) => renderCell(group.id, item))}
-      </div>
-    </section>
-  );
+  const renderHalfCard = (group: SystemGroup) => {
+    const groupTitle = t.step5.systems[group.id]?.title || group.title;
+    return (
+      <section
+        key={group.id}
+        aria-label={groupTitle}
+        className="h-full min-w-0 bg-surface-container-lowest rounded-[18px] shadow-[0_4px_16px_rgba(0,0,0,0.06)] border border-outline-variant overflow-hidden flex flex-col"
+      >
+        <div className="bg-primary-container px-2.5 py-2 border-b border-outline-variant flex items-center justify-between gap-1">
+          <span className="text-[11px] sm:text-[12px] font-semibold text-on-primary-container tracking-wide min-w-0 break-words">
+            {groupTitle}
+          </span>
+          <span className="text-[11px] sm:text-[12px] font-semibold text-primary shrink-0">
+            {t.common.yes}
+          </span>
+        </div>
+        <div className="divide-y divide-outline-variant flex-1 flex flex-col">
+          {group.items.map((item) => renderCell(group.id, item))}
+        </div>
+      </section>
+    );
+  };
 
-  const renderFullCard = (group: SystemGroup) => (
-    <section
-      key={group.id}
-      aria-label={group.title}
-      className="bg-surface-container-lowest rounded-[18px] shadow-[0_4px_16px_rgba(0,0,0,0.06)] border border-outline-variant overflow-hidden"
-    >
-      <div className="bg-primary-container px-2.5 py-2 border-b border-outline-variant flex items-center justify-between gap-1">
-        <span className="text-[12px] font-semibold text-on-primary-container tracking-wide">
-          {group.title}
-        </span>
-        <span className="text-[12px] font-semibold text-primary shrink-0">Yes</span>
-      </div>
-      <div className="grid grid-cols-2 gap-px bg-outline-variant">
-        {group.items.map((item) => renderCell(group.id, item))}
-        {group.items.length % 2 === 1 && (
-          <div className="bg-surface-container-low min-h-[38px]" aria-hidden="true" />
-        )}
-      </div>
-    </section>
-  );
+  const renderFullCard = (group: SystemGroup) => {
+    const groupTitle = t.step5.systems[group.id]?.title || group.title;
+    return (
+      <section
+        key={group.id}
+        aria-label={groupTitle}
+        className="bg-surface-container-lowest rounded-[18px] shadow-[0_4px_16px_rgba(0,0,0,0.06)] border border-outline-variant overflow-hidden"
+      >
+        <div className="bg-primary-container px-2.5 py-2 border-b border-outline-variant flex items-center justify-between gap-1">
+          <span className="text-[12px] font-semibold text-on-primary-container tracking-wide">
+            {groupTitle}
+          </span>
+          <span className="text-[12px] font-semibold text-primary shrink-0">{t.common.yes}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-px bg-outline-variant">
+          {group.items.map((item) => renderCell(group.id, item))}
+          {group.items.length % 2 === 1 && (
+            <div className="bg-surface-container-low min-h-[38px]" aria-hidden="true" />
+          )}
+        </div>
+      </section>
+    );
+  };
 
   const cardio = SYSTEMS_ENQUIRY_GROUPS[0];
   const resp = SYSTEMS_ENQUIRY_GROUPS[1];
@@ -141,7 +154,7 @@ export function Step5SystemsEnquiry() {
                 },
               }))
             }
-            placeholder="Additional systems enquiry findings..."
+            placeholder={t.step5.extraPlaceholder}
             className="w-full bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3 py-2 rounded-xl border border-outline-variant focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none resize-y"
           />
         </div>
@@ -164,7 +177,7 @@ export function Step5SystemsEnquiry() {
           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
             add
           </span>
-          <span className="text-[13px] font-semibold">Add extra note</span>
+          <span className="text-[13px] font-semibold">{t.step5.addExtraNote}</span>
         </button>
       )}
     </div>

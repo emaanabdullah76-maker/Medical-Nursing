@@ -6,6 +6,7 @@ import {
   WONG_BAKER_FACES,
 } from '../../data/clinicalConstants';
 import { useAssessment } from '../../context/AssessmentContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 function WongBakerFaceSvg({ score }: { score: number }) {
   switch (score) {
@@ -115,6 +116,7 @@ function WongBakerFaceSvg({ score }: { score: number }) {
 
 export function Step6GcsPain() {
   const { assessmentData, updateAssessment } = useAssessment();
+  const { t } = useLanguage();
   const gcsPain = assessmentData.gcsPain;
   const gcsTotal = gcsPain.eye + gcsPain.verbal + gcsPain.motor;
   const nearestFace = Math.round(gcsPain.painScore / 2) * 2;
@@ -143,7 +145,8 @@ export function Step6GcsPain() {
     title: string,
     maxLabel: string,
     field: 'eye' | 'verbal' | 'motor',
-    options: Array<{ score: number; label: string }>
+    options: Array<{ score: number; label: string }>,
+    translatedOptions: Record<number, string>
   ) => {
     const selectedScore = gcsPain[field];
     return (
@@ -168,13 +171,13 @@ export function Step6GcsPain() {
                 role="radio"
                 aria-checked={active}
                 onClick={() => setGcsField(field, opt.score)}
-                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors ${
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-start transition-colors ${
                   active
                     ? 'bg-primary-container/70 text-on-primary-container'
                     : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
                 }`}
               >
-                <span className="text-[13px]">{opt.label}</span>
+                <span className="text-[13px]">{translatedOptions[opt.score] || opt.label}</span>
                 <div className="flex items-center gap-2 shrink-0">
                   <span
                     className={`px-2 py-0.5 rounded-full border text-[12px] font-semibold tabular-nums ${
@@ -211,16 +214,37 @@ export function Step6GcsPain() {
       >
         <header className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant/60">
           <h2 id="gcs-title" className="text-[17px] leading-[22px] font-semibold text-on-surface">
-            Glasgow Coma Scale
+            {t.step6.gcsTitle}
           </h2>
-          <span className="px-3 py-1 rounded-full bg-primary text-on-primary shadow-sm shrink-0 text-[13px] font-semibold tabular-nums">
+          <span
+            dir="ltr"
+            className="px-3 py-1 rounded-full bg-primary text-on-primary shadow-sm shrink-0 text-[13px] font-semibold tabular-nums"
+          >
             GCS = {gcsTotal} / 15
           </span>
         </header>
 
-        {renderGcsGroup('EYE OPENING', 'Max 4', 'eye', GCS_EYE_OPTIONS)}
-        {renderGcsGroup('VERBAL RESPONSE', 'Max 5', 'verbal', GCS_VERBAL_OPTIONS)}
-        {renderGcsGroup('MOTOR RESPONSE', 'Max 6', 'motor', GCS_MOTOR_OPTIONS)}
+        {renderGcsGroup(
+          t.step6.eyeTitle,
+          t.step6.maxLabel(4),
+          'eye',
+          GCS_EYE_OPTIONS,
+          t.step6.eyeOptions
+        )}
+        {renderGcsGroup(
+          t.step6.verbalTitle,
+          t.step6.maxLabel(5),
+          'verbal',
+          GCS_VERBAL_OPTIONS,
+          t.step6.verbalOptions
+        )}
+        {renderGcsGroup(
+          t.step6.motorTitle,
+          t.step6.maxLabel(6),
+          'motor',
+          GCS_MOTOR_OPTIONS,
+          t.step6.motorOptions
+        )}
       </section>
 
       {/* Card 2: Pain Assessment */}
@@ -230,23 +254,24 @@ export function Step6GcsPain() {
       >
         <header className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant/60">
           <h2 id="pain-title" className="text-[17px] leading-[22px] font-semibold text-on-surface">
-            Pain Assessment
+            {t.step6.painTitle}
           </h2>
           <span className="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container border border-outline-variant text-[12px] font-semibold tabular-nums">
-            Score: {gcsPain.painScore} / 10
+            {t.step6.scoreBadge(gcsPain.painScore)}
           </span>
         </header>
 
         {/* Numerical Rating Scale (0-10) */}
         <div className="flex flex-col gap-1.5">
           <span className="text-[13px] font-semibold text-on-surface">
-            Numerical Rating Scale (0–10)
+            {t.step6.numericalScale}
           </span>
 
           <div
+            dir="ltr"
             className="grid grid-cols-11 gap-0.5 bg-surface-container-low p-1 rounded-xl border border-outline-variant"
             role="radiogroup"
-            aria-label="Numerical Pain Rating Scale 0 to 10"
+            aria-label={t.step6.numericalScale}
           >
             {Array.from({ length: 11 }, (_, n) => {
               const active = gcsPain.painScore === n;
@@ -269,23 +294,26 @@ export function Step6GcsPain() {
             })}
           </div>
 
-          <div className="flex items-center justify-between gap-1 pt-0.5 text-[12px] font-medium text-on-surface-variant">
-            <span>0 • No pain</span>
-            <span>5 • Moderate</span>
-            <span>10 • Worst</span>
+          <div
+            dir="ltr"
+            className="flex items-center justify-between gap-1 pt-0.5 text-[12px] font-medium text-on-surface-variant"
+          >
+            <span>{t.step6.pain0}</span>
+            <span>{t.step6.pain5}</span>
+            <span>{t.step6.pain10}</span>
           </div>
         </div>
 
         {/* Wong-Baker FACES Pain Rating Scale */}
         <div className="pt-3 border-t border-outline-variant/60 flex flex-col gap-2">
           <span className="text-[13px] font-semibold text-on-surface">
-            Wong-Baker FACES Pain Rating Scale
+            {t.step6.wongBakerTitle}
           </span>
 
           <div
             className="grid grid-cols-3 gap-1.5 items-stretch"
             role="radiogroup"
-            aria-label="Wong-Baker FACES Pain Rating Scale"
+            aria-label={t.step6.wongBakerTitle}
           >
             {WONG_BAKER_FACES.map((face) => {
               const active = nearestFace === face.score;
@@ -315,7 +343,7 @@ export function Step6GcsPain() {
                       active ? 'text-on-primary-container' : 'text-on-surface-variant'
                     }`}
                   >
-                    {face.label}
+                    {t.step6.faces[face.score] || face.label}
                   </span>
                 </button>
               );

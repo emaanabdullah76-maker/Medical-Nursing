@@ -56,6 +56,10 @@
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
   }
+
+  [dir="rtl"] {
+    font-family: "Noto Sans Arabic", var(--font-body);
+  }
 }
 
 .material-symbols-outlined {

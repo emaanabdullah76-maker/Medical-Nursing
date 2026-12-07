@@ -1,10 +1,12 @@
 import React from 'react';
 import { VACCINE_LIST } from '../../data/clinicalConstants';
 import { useAssessment } from '../../context/AssessmentContext';
+import { useLanguage } from '../../context/LanguageContext';
 import type { ImmunizationStatus } from '../../types/assessment';
 
 export function Step4SocialImmunizationVitals() {
   const { assessmentData, updateAssessment } = useAssessment();
+  const { t } = useLanguage();
   const siv = assessmentData.socialImmunizationVitals;
 
   const setSocialToggle = (
@@ -86,41 +88,47 @@ export function Step4SocialImmunizationVitals() {
     placeholder?: string;
   }> = [
     {
-      label: 'Are you smoking?',
+      label: t.step4.smokingQ,
       boolKey: 'smoking',
       textKey: 'cigarettesPerDay',
       inputType: 'number',
-      placeholder: 'Number of cigarettes / day',
+      placeholder: t.step4.smokingPlaceholder,
     },
     {
-      label: 'Vapes',
+      label: t.step4.vapes,
       boolKey: 'vapes',
       textKey: 'vapesNotes',
       inputType: 'text',
-      placeholder: 'Optional frequency, nicotine strength, duration...',
+      placeholder: t.step4.vapesPlaceholder,
     },
     {
-      label: 'Hookah',
+      label: t.step4.hookah,
       boolKey: 'hookah',
       textKey: 'hookahNotes',
       inputType: 'text',
-      placeholder: 'Optional sessions per week, duration...',
+      placeholder: t.step4.hookahPlaceholder,
     },
     {
-      label: 'Are you alcoholic?',
+      label: t.step4.alcoholQ,
       boolKey: 'alcohol',
       textKey: 'alcoholNotes',
       inputType: 'text',
-      placeholder: 'Optional type, quantity, frequency, duration...',
+      placeholder: t.step4.alcoholPlaceholder,
     },
     {
-      label: 'Drug Use (History of illicit drug use)',
+      label: t.step4.illicitDrugs,
       boolKey: 'illicitDrugUse',
       textKey: 'illicitDrugNotes',
       inputType: 'text',
-      placeholder: 'Optional substance and duration...',
+      placeholder: t.step4.illicitDrugsPlaceholder,
     },
   ];
+
+  const immunizationLabels: Record<ImmunizationStatus, string> = {
+    yes: t.common.yes,
+    no: t.common.no,
+    unknown: t.common.unknown,
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -138,7 +146,7 @@ export function Step4SocialImmunizationVitals() {
               id="social-title"
               className="text-[17px] leading-[22px] font-semibold text-on-surface"
             >
-              Social History
+              {t.step4.socialTitle}
             </h2>
           </header>
 
@@ -162,13 +170,13 @@ export function Step4SocialImmunizationVitals() {
                       aria-label={item.label}
                     >
                       {[
-                        { label: 'Yes', val: true },
-                        { label: 'No', val: false },
+                        { label: t.common.yes, val: true },
+                        { label: t.common.no, val: false },
                       ].map((opt) => {
                         const active = isYes === opt.val;
                         return (
                           <button
-                            key={opt.label}
+                            key={String(opt.val)}
                             type="button"
                             role="radio"
                             aria-checked={active}
@@ -221,13 +229,14 @@ export function Step4SocialImmunizationVitals() {
               id="immunization-title"
               className="text-[17px] leading-[22px] font-semibold text-on-surface"
             >
-              Immunization History
+              {t.step4.immunizationTitle}
             </h2>
           </header>
 
           <div className="flex flex-col gap-2.5">
             {VACCINE_LIST.map((vax, idx) => {
               const status = siv.immunizations[vax.key] || 'unknown';
+              const vaxLabel = t.step4.vaccines[vax.key] || vax.label;
               return (
                 <div
                   key={vax.key}
@@ -237,11 +246,11 @@ export function Step4SocialImmunizationVitals() {
                       : ''
                   }`}
                 >
-                  <span className="text-[13px] text-on-surface">{vax.label}</span>
+                  <span className="text-[13px] text-on-surface">{vaxLabel}</span>
                   <div
                     className="grid grid-cols-3 gap-1 bg-surface-container-low p-1 rounded-xl border border-outline-variant"
                     role="radiogroup"
-                    aria-label={vax.label}
+                    aria-label={vaxLabel}
                   >
                     {(['yes', 'no', 'unknown'] as ImmunizationStatus[]).map((opt) => {
                       const active = status === opt;
@@ -263,9 +272,9 @@ export function Step4SocialImmunizationVitals() {
                           role="radio"
                           aria-checked={active}
                           onClick={() => setVaccine(vax.key, opt)}
-                          className={`py-2 rounded-lg text-[12px] font-semibold capitalize transition-colors ${activeStyle}`}
+                          className={`py-2 rounded-lg text-[12px] font-semibold transition-colors ${activeStyle}`}
                         >
-                          {opt}
+                          {immunizationLabels[opt]}
                         </button>
                       );
                     })}
@@ -287,15 +296,15 @@ export function Step4SocialImmunizationVitals() {
             monitor_heart
           </span>
           <h2 id="vitals-title" className="text-[17px] leading-[22px] font-semibold text-on-surface">
-            Vital Signs
+            {t.step4.vitalsTitle}
           </h2>
         </header>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 items-stretch">
           {/* BP */}
           <div className="h-full bg-surface-container-low rounded-[14px] p-3 border border-outline-variant flex flex-col justify-between gap-1.5 focus-within:border-clinical-teal focus-within:bg-surface-container-lowest transition-colors">
-            <span className="text-[13px] font-semibold text-on-surface">BP</span>
-            <div className="flex items-baseline justify-between gap-1 min-w-0">
+            <span className="text-[13px] font-semibold text-on-surface">{t.step4.bp}</span>
+            <div dir="ltr" className="flex items-baseline justify-between gap-1 min-w-0">
               <div className="flex items-baseline min-w-0 flex-1">
                 <input
                   type="text"
@@ -332,8 +341,8 @@ export function Step4SocialImmunizationVitals() {
 
           {/* PR */}
           <label className="h-full bg-surface-container-low rounded-[14px] p-3 border border-outline-variant flex flex-col justify-between gap-1.5 focus-within:border-clinical-teal focus-within:bg-surface-container-lowest transition-colors">
-            <span className="text-[13px] font-semibold text-on-surface">PR</span>
-            <div className="flex items-baseline justify-between gap-1 min-w-0">
+            <span className="text-[13px] font-semibold text-on-surface">{t.step4.pr}</span>
+            <div dir="ltr" className="flex items-baseline justify-between gap-1 min-w-0">
               <input
                 type="number"
                 inputMode="numeric"
@@ -348,8 +357,8 @@ export function Step4SocialImmunizationVitals() {
 
           {/* T */}
           <label className="h-full bg-surface-container-low rounded-[14px] p-3 border border-outline-variant flex flex-col justify-between gap-1.5 focus-within:border-clinical-teal focus-within:bg-surface-container-lowest transition-colors">
-            <span className="text-[13px] font-semibold text-on-surface">T</span>
-            <div className="flex items-baseline justify-between gap-1 min-w-0">
+            <span className="text-[13px] font-semibold text-on-surface">{t.step4.temp}</span>
+            <div dir="ltr" className="flex items-baseline justify-between gap-1 min-w-0">
               <input
                 type="number"
                 step="0.1"
@@ -365,8 +374,8 @@ export function Step4SocialImmunizationVitals() {
 
           {/* SpO2 */}
           <label className="h-full bg-surface-container-low rounded-[14px] p-3 border border-outline-variant flex flex-col justify-between gap-1.5 focus-within:border-clinical-teal focus-within:bg-surface-container-lowest transition-colors">
-            <span className="text-[13px] font-semibold text-on-surface">SpO2</span>
-            <div className="flex items-baseline justify-between gap-1 min-w-0">
+            <span className="text-[13px] font-semibold text-on-surface">{t.step4.spo2}</span>
+            <div dir="ltr" className="flex items-baseline justify-between gap-1 min-w-0">
               <input
                 type="number"
                 inputMode="numeric"
@@ -382,8 +391,8 @@ export function Step4SocialImmunizationVitals() {
 
           {/* RR */}
           <label className="col-span-2 sm:col-span-2 lg:col-span-1 h-full bg-surface-container-low rounded-[14px] p-3 border border-outline-variant flex flex-col justify-between gap-1.5 focus-within:border-clinical-teal focus-within:bg-surface-container-lowest transition-colors">
-            <span className="text-[13px] font-semibold text-on-surface">RR</span>
-            <div className="flex items-baseline justify-between gap-1 min-w-0">
+            <span className="text-[13px] font-semibold text-on-surface">{t.step4.rr}</span>
+            <div dir="ltr" className="flex items-baseline justify-between gap-1 min-w-0">
               <input
                 type="number"
                 inputMode="numeric"

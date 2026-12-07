@@ -1,9 +1,11 @@
 import React from 'react';
 import { EDEMA_GRADES, MRS_OPTIONS } from '../../data/clinicalConstants';
 import { useAssessment } from '../../context/AssessmentContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 export function Step7FunctionalEdema() {
   const { assessmentData, updateAssessment } = useAssessment();
+  const { t } = useLanguage();
   const fe = assessmentData.functionalEdema;
 
   return (
@@ -15,9 +17,12 @@ export function Step7FunctionalEdema() {
       >
         <header className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant/60">
           <h2 id="mrs-title" className="text-[15px] leading-[20px] font-semibold text-on-surface">
-            Modified Rankin Scale (mRS)
+            {t.step7.mrsTitle}
           </h2>
-          <span className="px-2.5 py-1 rounded-full bg-primary text-on-primary shadow-sm shrink-0 text-[12px] font-semibold tabular-nums">
+          <span
+            dir="ltr"
+            className="px-2.5 py-1 rounded-full bg-primary text-on-primary shadow-sm shrink-0 text-[12px] font-semibold tabular-nums"
+          >
             mRS = {fe.mrs !== null ? fe.mrs : '—'}
           </span>
         </header>
@@ -25,7 +30,7 @@ export function Step7FunctionalEdema() {
         <div
           className="rounded-xl border border-outline-variant divide-y divide-outline-variant overflow-hidden"
           role="radiogroup"
-          aria-label="Modified Rankin Scale"
+          aria-label={t.step7.mrsTitle}
         >
           {MRS_OPTIONS.map((opt) => {
             const active = fe.mrs === opt.score;
@@ -48,7 +53,7 @@ export function Step7FunctionalEdema() {
                     functionalEdema: { ...prev.functionalEdema, mrs: opt.score },
                   }))
                 }
-                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors ${
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-start transition-colors ${
                   active
                     ? 'bg-primary-container/70 text-on-primary-container'
                     : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
@@ -108,11 +113,12 @@ export function Step7FunctionalEdema() {
                   )}
 
                   <span
+                    dir="ltr"
                     className={`px-2 py-0.5 rounded-full border shrink-0 text-[12px] font-medium tabular-nums ${badgeClasses}`}
                   >
                     mRS {opt.score}
                   </span>
-                  <span className="text-[13px]">{opt.label}</span>
+                  <span className="text-[13px]">{t.step7.mrsOptions[opt.score] || opt.label}</span>
                 </div>
 
                 <span
@@ -136,7 +142,7 @@ export function Step7FunctionalEdema() {
       >
         <header className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant/60">
           <h2 id="edema-title" className="text-[15px] leading-[20px] font-semibold text-on-surface">
-            Edema Measurement Chart
+            {t.step7.edemaTitle}
           </h2>
           <button
             type="button"
@@ -150,30 +156,39 @@ export function Step7FunctionalEdema() {
                 },
               }))
             }
-            className={`px-3 py-1 rounded-full border text-[12px] font-semibold transition-colors shrink-0 ${
+            className={`px-3 py-1 rounded-full border text-[12px] font-semibold transition-colors shrink-0 whitespace-nowrap ${
               fe.edema === 'none'
                 ? 'bg-primary border-primary text-on-primary'
                 : 'bg-surface-container-low border-outline-variant text-on-surface-variant hover:border-clinical-teal'
             }`}
           >
-            No Edema
+            {t.step7.noEdema}
           </button>
         </header>
 
         {/* Compact 3-Column Interactive Table */}
         <div className="rounded-xl border border-outline-variant overflow-hidden">
           <div className="grid grid-cols-[56px_minmax(0,1fr)_minmax(0,1.15fr)_24px] gap-1.5 bg-primary-container px-2.5 py-2 border-b border-outline-variant items-center">
-            <span className="text-[12px] font-semibold text-on-primary-container">Grade</span>
-            <span className="text-[12px] font-semibold text-on-primary-container">Depth</span>
             <span className="text-[12px] font-semibold text-on-primary-container">
-              Rebound Time
+              {t.step7.gradeCol}
             </span>
-            <span className="sr-only">Select</span>
+            <span className="text-[12px] font-semibold text-on-primary-container">
+              {t.step7.depthCol}
+            </span>
+            <span className="text-[12px] font-semibold text-on-primary-container">
+              {t.step7.reboundCol}
+            </span>
+            <span className="sr-only">{t.common.mark}</span>
           </div>
 
-          <div className="divide-y divide-outline-variant" role="radiogroup" aria-label="Edema Grade">
+          <div
+            className="divide-y divide-outline-variant"
+            role="radiogroup"
+            aria-label={t.step7.edemaTitle}
+          >
             {EDEMA_GRADES.map((row) => {
               const active = fe.edema === row.grade;
+              const loc = t.step7.edemaGrades[row.grade];
               return (
                 <button
                   key={row.grade}
@@ -189,16 +204,20 @@ export function Step7FunctionalEdema() {
                       },
                     }))
                   }
-                  className={`w-full grid grid-cols-[56px_minmax(0,1fr)_minmax(0,1.15fr)_24px] gap-1.5 px-2.5 py-2.5 text-left items-center transition-colors ${
+                  className={`w-full grid grid-cols-[56px_minmax(0,1fr)_minmax(0,1.15fr)_24px] gap-1.5 px-2.5 py-2.5 text-start items-center transition-colors ${
                     active
                       ? 'bg-primary-container/70 text-on-primary-container'
                       : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'
                   }`}
                 >
-                  <span className="text-[12px] font-semibold text-primary">{row.title}</span>
-                  <span className="text-[12px] sm:text-[13px] leading-tight min-w-0">{row.depth}</span>
+                  <span className="text-[12px] font-semibold text-primary">
+                    {loc?.title || row.title}
+                  </span>
+                  <span className="text-[12px] sm:text-[13px] leading-tight min-w-0">
+                    {loc?.depth || row.depth}
+                  </span>
                   <span className="text-[12px] sm:text-[13px] leading-tight text-on-surface-variant min-w-0">
-                    {row.rebound}
+                    {loc?.rebound || row.rebound}
                   </span>
                   <span
                     className={`material-symbols-outlined text-[18px] justify-self-end ${
@@ -227,7 +246,7 @@ export function Step7FunctionalEdema() {
                 },
               }))
             }
-            placeholder="Location & note (e.g., bilateral pedal, ankle)..."
+            placeholder={t.step7.edemaLocationPlaceholder}
             className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[13px] px-3.5 py-2.5 rounded-xl border border-outline-variant focus:bg-surface-container-lowest focus:border-clinical-teal focus:ring-2 focus:ring-clinical-teal/20 focus:outline-none"
           />
         )}
@@ -249,7 +268,7 @@ export function Step7FunctionalEdema() {
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               add
             </span>
-            <span className="text-[13px] font-semibold">Add location / note</span>
+            <span className="text-[13px] font-semibold">{t.step7.addLocationNote}</span>
           </button>
         )}
       </section>
