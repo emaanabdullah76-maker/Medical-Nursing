@@ -498,10 +498,44 @@ export function AssessmentSummaryView({
         },
       };
 
+      // Make sure web fonts are loaded so text is measured with the real glyph sizes
+      try {
+        await document.fonts?.ready;
+      } catch {
+        // ignore
+      }
+
+      // PDF-only fix: tight line boxes cut the bottom of letters (especially Kurdish /
+      // Arabic-script marks and descenders). Build an export copy of the report with roomier
+      // text lines. The on-screen report is not touched, and because the copy is what gets
+      // measured, page breaks are calculated from the final layout.
+      const liveReport = reportRef.current;
+      const exportCopy = liveReport.cloneNode(true) as HTMLElement;
+      const liveEls = liveReport.querySelectorAll<HTMLElement>('*');
+      const copyEls = exportCopy.querySelectorAll<HTMLElement>('*');
+      const lineRatio = isRtl ? 1.65 : 1.45;
+      const skipTags = ['IMG', 'SVG', 'PATH', 'TABLE', 'TBODY', 'THEAD', 'TR'];
+      liveEls.forEach((liveEl, i) => {
+        const copyEl = copyEls[i];
+        if (!copyEl || skipTags.includes(liveEl.tagName.toUpperCase())) return;
+        const hasOwnText = Array.from(liveEl.childNodes).some(
+          (n) => n.nodeType === Node.TEXT_NODE && (n.textContent || '').trim().length > 0
+        );
+        if (!hasOwnText) return;
+        const cs = window.getComputedStyle(liveEl);
+        const fontPx = parseFloat(cs.fontSize) || 10;
+        copyEl.style.setProperty('line-height', `${(fontPx * lineRatio).toFixed(1)}px`, 'important');
+        copyEl.style.setProperty('overflow', 'visible', 'important');
+        if (['TD', 'TH'].includes(liveEl.tagName.toUpperCase())) {
+          const pb = parseFloat(cs.paddingBottom) || 0;
+          copyEl.style.setProperty('padding-bottom', `${(pb + 0.5).toFixed(1)}px`, 'important');
+        }
+      });
+
       const worker = html2pdf();
       await worker
         .set(options as unknown as Parameters<typeof worker.set>[0])
-        .from(reportRef.current)
+        .from(exportCopy)
         .save();
     } catch (err) {
       setPdfError(
@@ -615,33 +649,32 @@ export function AssessmentSummaryView({
             style={{ backgroundColor: '#f8fafc', borderColor: '#cbd5e1' }}
           >
             <div
-              className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+              className="h-auto flex flex-col items-center justify-center gap-2 pt-4 pb-5 px-6 text-center"
               style={{
-                paddingBottom: '8px',
                 marginBottom: '8px',
-                borderBottom: '1px solid #cbd5e1',
+                borderBottom: '2px solid #006a61',
               }}
             >
-              <div style={{ minWidth: 0 }}>
+              <div className="min-w-0 flex flex-col items-center gap-1">
                 <div
+                  className="leading-relaxed"
                   style={{
                     color: '#006a61',
                     fontSize: '10px',
                     fontWeight: 700,
                     textTransform: isRtl ? 'none' : 'uppercase',
                     letterSpacing: isRtl ? '0' : '0.04em',
-                    lineHeight: '1.35',
                   }}
                 >
                   {t.summary.officialBanner}
                 </div>
                 <h2
+                  className="leading-relaxed"
                   style={{
                     color: '#0f172a',
                     fontSize: '15.5px',
                     fontWeight: 700,
-                    marginTop: '2px',
-                    lineHeight: '1.3',
+                    margin: 0,
                   }}
                 >
                   {t.summary.formTitle}
@@ -1913,93 +1946,64 @@ export function AssessmentSummaryView({
 
           {/* System & Developer Attribution Footer Card */}
           <footer
-            className="pdf-section"
+            dir={isRtl ? 'rtl' : 'ltr'}
+            className="pdf-section h-auto flex flex-col items-center justify-center gap-2.5 py-4 px-6 text-center rounded-lg"
             style={{
               breakInside: 'avoid',
               pageBreakInside: 'avoid',
               border: '1px solid #cbd5e1',
               backgroundColor: '#f8fafc',
-              padding: '14px 18px',
-              borderRadius: '8px',
               marginTop: '8px',
             }}
           >
-            <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
-              <tbody>
-                <tr>
-                  <td
-                    dir={isRtl ? 'rtl' : 'ltr'}
-                    style={{
-                      width: '52%',
-                      verticalAlign: 'top',
-                      textAlign: isRtl ? 'right' : 'left',
-                      paddingRight: isRtl ? '8px' : '12px',
-                      paddingLeft: isRtl ? '12px' : '8px',
-                      lineHeight: '1.6',
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: '11.5px',
-                        fontWeight: 700,
-                        color: '#0f172a',
-                      }}
-                    >
-                      {t.summary.footerSystemTitle}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '10.5px',
-                        color: '#475569',
-                        marginTop: '4px',
-                      }}
-                    >
-                      {t.summary.footerUniversitySub}
-                    </div>
-                  </td>
-                  <td
-                    dir={isRtl ? 'rtl' : 'ltr'}
-                    style={{
-                      width: '48%',
-                      verticalAlign: 'top',
-                      textAlign: isRtl ? 'left' : 'right',
-                      paddingLeft: isRtl ? '8px' : '12px',
-                      paddingRight: isRtl ? '12px' : '8px',
-                      lineHeight: '1.6',
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        color: '#006a61',
-                      }}
-                    >
-                      {t.summary.footerDevName}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '10.5px',
-                        color: '#475569',
-                        marginTop: '4px',
-                      }}
-                    >
-                      {t.summary.footerDevSub}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '10px',
-                        fontStyle: 'italic',
-                        color: '#64748b',
-                        marginTop: '5px',
-                      }}
-                    >
-                      {t.summary.footerQuote}
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <p
+              className="h-auto block leading-relaxed m-0"
+              style={{
+                fontSize: '11.5px',
+                fontWeight: 700,
+                color: '#0f172a',
+              }}
+            >
+              {t.summary.footerSystemTitle}
+            </p>
+            <p
+              className="h-auto block leading-relaxed m-0"
+              style={{
+                fontSize: '10.5px',
+                color: '#475569',
+              }}
+            >
+              {t.summary.footerUniversitySub}
+            </p>
+            <p
+              className="h-auto block leading-relaxed m-0"
+              style={{
+                fontSize: '12px',
+                fontWeight: 700,
+                color: '#006a61',
+              }}
+            >
+              {t.summary.footerDevName}
+            </p>
+            <p
+              className="h-auto block leading-relaxed m-0"
+              style={{
+                fontSize: '10.5px',
+                color: '#475569',
+              }}
+            >
+              {t.summary.footerDevSub}
+            </p>
+            <p
+              className="h-auto block leading-relaxed m-0"
+              style={{
+                fontSize: '10px',
+                fontStyle: 'italic',
+                color: '#64748b',
+              }}
+            >
+              {t.summary.footerQuote}
+            </p>
           </footer>
         </article>
       </div>

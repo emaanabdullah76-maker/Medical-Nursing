@@ -7,7 +7,6 @@ export interface SaveAssessmentResult {
   success: boolean;
   record: AssessmentData;
   savedAt: string;
-  cloudSaved?: boolean;
   saveWarning?: string;
 }
 
@@ -142,6 +141,5 @@ export async function saveAssessment(data: AssessmentData): Promise<SaveAssessme
     success: true,
     record: completedRecord,
     savedAt: now,
-    cloudSaved: false,
   };
 }

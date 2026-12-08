@@ -1,7 +1,7 @@
 You are building a mobile-first React + Tailwind CSS web application for the "University of Raparin – College of Nursing (Adult Clinic)" using the exported iOS-inspired UI screens. Keep the exact clean Apple/iOS design (light #F2F2F7 background, white rounded cards with soft shadows, clinical teal #0D9488 & medical blue #1D4ED8 accents).
-ARCHITECTURE & STATE MANAGEMENT (Vercel & Supabase/Firebase Ready):
+ARCHITECTURE & STATE MANAGEMENT (Vercel Ready):
 1. Create a single global React Context (AssessmentContext) holding one unified `assessmentData` JSON object across all 9 steps, auto-saved to `localStorage` on every change so students never lose progress.
-2. Wrap final submission in a dedicated `src/services/assessmentService.ts` file with `saveAssessment(data)` (currently saves to localStorage + exports/prints summary, structured cleanly so Supabase or Firebase Firestore can be plugged in later without changing any UI).
+2. Wrap final submission in a dedicated `src/services/assessmentService.ts` file with `saveAssessment(data)` (currently saves to localStorage + exports/prints summary).
 3. Sticky bottom navigation on every page: "← Back" and "Save & Next →" (validates/saves current step state and smoothly scrolls to top of next step).
 PAGE-BY-PAGE FUNCTIONALITY:
 - Step 1 (Intro & Case Setup):
