@@ -296,7 +296,7 @@ export function AssessmentProvider({ children }: { children: React.ReactNode }) 
         completedAt: fallbackNow,
       });
       setSaveWarning(
-        'Saved locally on this device. You can still download the PDF.'
+        'Saved locally on this device. Cloud backup failed, but you can still download the PDF.'
       );
       scrollToTop();
     } finally {

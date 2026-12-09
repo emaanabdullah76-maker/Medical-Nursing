@@ -110,8 +110,14 @@ export function Step1CaseSetup({ onOpenSaved }: Step1CaseSetupProps) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-1 pt-2 border-t border-outline-variant/60">
-          <h1 className="text-[28px] leading-[34px] tracking-[-0.4px] font-bold text-on-surface text-balance">
+        <div className="flex flex-col gap-1.5 pt-2 border-t border-outline-variant/60">
+          <div className="inline-flex items-center gap-1.5 text-[12px] leading-[18px] font-semibold text-primary">
+            <span className="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">
+              clinical_notes
+            </span>
+            <span>{t.step1.medicalSiteNotice}</span>
+          </div>
+          <h1 className="text-[24px] sm:text-[28px] leading-[30px] sm:leading-[34px] tracking-[-0.4px] font-bold text-on-surface text-balance">
             {t.common.adultClinic}
           </h1>
           <p className="text-[14px] leading-[20px] text-on-surface-variant text-pretty">

@@ -196,7 +196,14 @@ function chunkTriplets<T>(items: T[]): Array<[T, T | null, T | null]> {
 const cellBaseStyle: React.CSSProperties = {
   border: '1px solid #e2e8f0',
   padding: '3.5px 6px',
-  lineHeight: '1.35',
+  lineHeight: '1.42',
+  verticalAlign: 'top',
+  wordBreak: 'break-word',
+  overflowWrap: 'break-word',
+};
+
+const cellUnpaddedStyle: React.CSSProperties = {
+  border: '1px solid #e2e8f0',
   verticalAlign: 'top',
   wordBreak: 'break-word',
   overflowWrap: 'break-word',
@@ -236,12 +243,29 @@ export function AssessmentSummaryView({
     textAlign: textAlignStart,
   };
 
+  const thUnpaddedStyle: React.CSSProperties = {
+    ...cellUnpaddedStyle,
+    backgroundColor: '#f8fafc',
+    color: '#475569',
+    fontWeight: 600,
+    textAlign: textAlignStart,
+  };
+
   const theadThStyle: React.CSSProperties = {
     ...cellBaseStyle,
     backgroundColor: '#f1f5f9',
     color: '#334155',
     fontWeight: 700,
     textAlign: textAlignStart,
+  };
+
+  const theadThUnpaddedStyle: React.CSSProperties = {
+    ...cellUnpaddedStyle,
+    backgroundColor: '#f1f5f9',
+    color: '#334155',
+    fontWeight: 700,
+    textAlign: textAlignStart,
+    wordBreak: 'normal',
   };
 
   const {
@@ -498,44 +522,10 @@ export function AssessmentSummaryView({
         },
       };
 
-      // Make sure web fonts are loaded so text is measured with the real glyph sizes
-      try {
-        await document.fonts?.ready;
-      } catch {
-        // ignore
-      }
-
-      // PDF-only fix: tight line boxes cut the bottom of letters (especially Kurdish /
-      // Arabic-script marks and descenders). Build an export copy of the report with roomier
-      // text lines. The on-screen report is not touched, and because the copy is what gets
-      // measured, page breaks are calculated from the final layout.
-      const liveReport = reportRef.current;
-      const exportCopy = liveReport.cloneNode(true) as HTMLElement;
-      const liveEls = liveReport.querySelectorAll<HTMLElement>('*');
-      const copyEls = exportCopy.querySelectorAll<HTMLElement>('*');
-      const lineRatio = isRtl ? 1.65 : 1.45;
-      const skipTags = ['IMG', 'SVG', 'PATH', 'TABLE', 'TBODY', 'THEAD', 'TR'];
-      liveEls.forEach((liveEl, i) => {
-        const copyEl = copyEls[i];
-        if (!copyEl || skipTags.includes(liveEl.tagName.toUpperCase())) return;
-        const hasOwnText = Array.from(liveEl.childNodes).some(
-          (n) => n.nodeType === Node.TEXT_NODE && (n.textContent || '').trim().length > 0
-        );
-        if (!hasOwnText) return;
-        const cs = window.getComputedStyle(liveEl);
-        const fontPx = parseFloat(cs.fontSize) || 10;
-        copyEl.style.setProperty('line-height', `${(fontPx * lineRatio).toFixed(1)}px`, 'important');
-        copyEl.style.setProperty('overflow', 'visible', 'important');
-        if (['TD', 'TH'].includes(liveEl.tagName.toUpperCase())) {
-          const pb = parseFloat(cs.paddingBottom) || 0;
-          copyEl.style.setProperty('padding-bottom', `${(pb + 0.5).toFixed(1)}px`, 'important');
-        }
-      });
-
       const worker = html2pdf();
       await worker
         .set(options as unknown as Parameters<typeof worker.set>[0])
-        .from(exportCopy)
+        .from(reportRef.current)
         .save();
     } catch (err) {
       setPdfError(
@@ -645,7 +635,7 @@ export function AssessmentSummaryView({
         >
           {/* Official Top Header */}
           <header
-            className="pdf-section rounded-lg border p-3"
+            className="pdf-section rounded-lg border p-3 overflow-visible"
             style={{ backgroundColor: '#f8fafc', borderColor: '#cbd5e1' }}
           >
             <div
@@ -682,7 +672,7 @@ export function AssessmentSummaryView({
               </div>
 
               <div
-                className="w-full sm:w-auto sm:shrink-0"
+                className="inline-block max-w-full"
                 style={{
                   backgroundColor: '#ffffff',
                   border: '1px solid #e2e8f0',
@@ -693,35 +683,8 @@ export function AssessmentSummaryView({
                   color: '#475569',
                 }}
               >
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <table style={{ width: 'auto', borderCollapse: 'collapse', margin: '0 auto' }}>
                   <tbody>
-                    <tr>
-                      <td
-                        style={{
-                          paddingInlineEnd: '10px',
-                          paddingBottom: '2px',
-                          color: '#64748b',
-                          fontWeight: 600,
-                          whiteSpace: 'nowrap',
-                          verticalAlign: 'top',
-                          textAlign: textAlignStart,
-                        }}
-                      >
-                        {t.summary.recordId}
-                      </td>
-                      <td
-                        dir="ltr"
-                        style={{
-                          paddingBottom: '2px',
-                          color: '#0f172a',
-                          fontWeight: 600,
-                          textAlign: textAlignEnd,
-                          wordBreak: 'break-word',
-                        }}
-                      >
-                        {record.id}
-                      </td>
-                    </tr>
                     <tr>
                       <td
                         style={{
@@ -753,93 +716,107 @@ export function AssessmentSummaryView({
             </div>
 
             {/* Dual Summary Header Table */}
-            <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '6px 0', tableLayout: 'fixed' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
               <tbody>
                 <tr>
                   <td
                     style={{
-                      width: '48%',
+                      width: '49%',
                       verticalAlign: 'top',
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: '6px',
-                      padding: '6px 9px',
-                      fontSize: '10.5px',
-                      lineHeight: '1.4',
+                      padding: 0,
+                      paddingInlineEnd: '4px',
                     }}
                   >
                     <div
                       style={{
-                        color: '#1d4ed8',
-                        fontSize: '9.5px',
-                        fontWeight: 700,
-                        textTransform: isRtl ? 'none' : 'uppercase',
-                        letterSpacing: isRtl ? '0' : '0.04em',
-                        marginBottom: '2px',
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '6px',
+                        padding: '6px 9px',
+                        fontSize: '10.5px',
+                        lineHeight: '1.42',
                       }}
                     >
-                      {t.summary.studentNurseDetails}
-                    </div>
-                    <div>
-                      <span style={{ color: '#64748b' }}>{t.step1.studentName}:</span>{' '}
-                      <strong style={{ color: '#0f172a', fontSize: '11.5px' }}>{dash(caseSetup.studentName)}</strong>
-                    </div>
-                    <div style={{ color: '#006a61', fontSize: '9px', fontWeight: 600, marginTop: '1px' }}>
-                      {isRtl ? 'ڕاپۆرتی کلینیکی پەرستاری و هەڵسەنگاندن' : 'Clinical Nursing Practice & Assessment Report'}
-                    </div>
-                    <div>
-                      <span style={{ color: '#64748b' }}>{t.step1.supervisor}:</span>{' '}
-                      <strong>{dash(caseSetup.supervisor)}</strong>
-                    </div>
-                    <div>
-                      <span style={{ color: '#64748b' }}>{t.summary.assessmentDate}:</span>{' '}
-                      <strong dir="ltr">{dash(caseSetup.date)}</strong>
+                      <div
+                        style={{
+                          color: '#1d4ed8',
+                          fontSize: '9.5px',
+                          fontWeight: 700,
+                          textTransform: isRtl ? 'none' : 'uppercase',
+                          letterSpacing: isRtl ? '0' : '0.04em',
+                          marginBottom: '2px',
+                        }}
+                      >
+                        {t.summary.studentNurseDetails}
+                      </div>
+                      <div>
+                        <span style={{ color: '#64748b' }}>{t.step1.studentName}:</span>{' '}
+                        <strong style={{ color: '#0f172a', fontSize: '11.5px' }}>{dash(caseSetup.studentName)}</strong>
+                      </div>
+                      <div style={{ color: '#006a61', fontSize: '9px', fontWeight: 600, marginTop: '1px' }}>
+                        {isRtl ? 'ڕاپۆرتی کلینیکی پەرستاری و هەڵسەنگاندن' : 'Clinical Nursing Practice & Assessment Report'}
+                      </div>
+                      <div>
+                        <span style={{ color: '#64748b' }}>{t.step1.supervisor}:</span>{' '}
+                        <strong>{dash(caseSetup.supervisor)}</strong>
+                      </div>
+                      <div>
+                        <span style={{ color: '#64748b' }}>{t.summary.assessmentDate}:</span>{' '}
+                        <strong dir="ltr">{dash(caseSetup.date)}</strong>
+                      </div>
                     </div>
                   </td>
                   <td
                     style={{
-                      width: '52%',
+                      width: '51%',
                       verticalAlign: 'top',
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: '6px',
-                      padding: '6px 9px',
-                      fontSize: '10.5px',
-                      lineHeight: '1.4',
+                      padding: 0,
+                      paddingInlineStart: '4px',
                     }}
                   >
                     <div
                       style={{
-                        color: '#006a61',
-                        fontSize: '9.5px',
-                        fontWeight: 700,
-                        textTransform: isRtl ? 'none' : 'uppercase',
-                        letterSpacing: isRtl ? '0' : '0.04em',
-                        marginBottom: '2px',
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '6px',
+                        padding: '6px 9px',
+                        fontSize: '10.5px',
+                        lineHeight: '1.42',
                       }}
                     >
-                      {t.summary.patientDetails}
-                    </div>
-                    <div>
-                      <span style={{ color: '#64748b' }}>{t.step2.patientName}:</span>{' '}
-                      <strong>{dash(historyTemplate.patientName)}</strong>
-                    </div>
-                    <div>
-                      <span style={{ color: '#64748b' }}>{t.summary.ageGender}:</span>{' '}
-                      <strong style={{ textTransform: 'capitalize' }}>
-                        {historyTemplate.age.trim()
-                          ? `${historyTemplate.age.trim()} ${t.common.yrs}`
-                          : '—'}{' '}
-                        · {genderLabel}
-                      </strong>{' '}
-                      &nbsp;|&nbsp; <span style={{ color: '#64748b' }}>{t.summary.blood}:</span>{' '}
-                      <strong dir="ltr">{dash(historyTemplate.bloodGroup)}</strong>
-                    </div>
-                    <div>
-                      <span style={{ color: '#64748b' }}>{t.summary.ward}:</span>{' '}
-                      <strong>{dash(historyTemplate.hospitalWard)}</strong> &nbsp;|&nbsp;{' '}
-                      <span style={{ color: '#64748b' }}>{t.summary.admission}:</span>{' '}
-                      <strong dir="ltr">{dash(historyTemplate.admissionDate)}</strong>
+                      <div
+                        style={{
+                          color: '#006a61',
+                          fontSize: '9.5px',
+                          fontWeight: 700,
+                          textTransform: isRtl ? 'none' : 'uppercase',
+                          letterSpacing: isRtl ? '0' : '0.04em',
+                          marginBottom: '2px',
+                        }}
+                      >
+                        {t.summary.patientDetails}
+                      </div>
+                      <div>
+                        <span style={{ color: '#64748b' }}>{t.step2.patientName}:</span>{' '}
+                        <strong>{dash(historyTemplate.patientName)}</strong>
+                      </div>
+                      <div>
+                        <span style={{ color: '#64748b' }}>{t.summary.ageGender}:</span>{' '}
+                        <strong style={{ textTransform: 'capitalize' }}>
+                          {historyTemplate.age.trim()
+                            ? `${historyTemplate.age.trim()} ${t.common.yrs}`
+                            : '—'}{' '}
+                          · {genderLabel}
+                        </strong>{' '}
+                        &nbsp;|&nbsp; <span style={{ color: '#64748b' }}>{t.summary.blood}:</span>{' '}
+                        <strong dir="ltr">{dash(historyTemplate.bloodGroup)}</strong>
+                      </div>
+                      <div>
+                        <span style={{ color: '#64748b' }}>{t.summary.ward}:</span>{' '}
+                        <strong>{dash(historyTemplate.hospitalWard)}</strong> &nbsp;|&nbsp;{' '}
+                        <span style={{ color: '#64748b' }}>{t.summary.admission}:</span>{' '}
+                        <strong dir="ltr">{dash(historyTemplate.admissionDate)}</strong>
+                      </div>
                     </div>
                   </td>
                 </tr>
@@ -849,7 +826,7 @@ export function AssessmentSummaryView({
 
           {/* SECTION 1: Student & Case Info (Compact 4-column single row) */}
           <section
-            className="pdf-section rounded-lg border overflow-hidden"
+            className="pdf-section rounded-lg border overflow-visible"
             style={{ borderColor: '#cbd5e1' }}
           >
             <SectionHeading number="1" title={t.summary.sec1Title} isRtl={isRtl} />
@@ -879,15 +856,15 @@ export function AssessmentSummaryView({
 
           {/* SECTION 2: Patient Demographics, Admission Info & SOCRATES */}
           <section
-            className="pdf-section rounded-lg border overflow-hidden"
+            className="pdf-section rounded-lg border overflow-visible"
             style={{ borderColor: '#cbd5e1' }}
           >
             <SectionHeading number="2" title={t.summary.sec2Title} isRtl={isRtl} />
             <div style={{ padding: '7px 10px', fontSize: '10.5px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: '8px 0' }}>
+              <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
                 <tbody>
                   <tr>
-                    <td style={{ width: '50%', verticalAlign: 'top', padding: 0 }}>
+                    <td style={{ width: '50%', verticalAlign: 'top', padding: 0, paddingInlineEnd: '4px' }}>
                       <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#006a61', marginBottom: '3px' }}>
                         {t.step2.demographicsTitle}
                       </div>
@@ -962,7 +939,7 @@ export function AssessmentSummaryView({
                         </tbody>
                       </table>
                     </td>
-                    <td style={{ width: '50%', verticalAlign: 'top', padding: 0 }}>
+                    <td style={{ width: '50%', verticalAlign: 'top', padding: 0, paddingInlineStart: '4px' }}>
                       <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#1d4ed8', marginBottom: '3px' }}>
                         {t.step2.admissionTitle}
                       </div>
@@ -1077,7 +1054,9 @@ export function AssessmentSummaryView({
                         <td style={{ ...cellBaseStyle, fontWeight: 600, color: '#334155' }}>
                           {t.step2.socratesFields[field.key]?.label || field.label}
                         </td>
-                        <td style={cellBaseStyle}>{dash(historyTemplate.socrates[field.key])}</td>
+                        <td style={cellBaseStyle}>
+                          {dash(historyTemplate.socrates[field.key])}
+                        </td>
                       </tr>
                     ))}
                     <tr>
@@ -1128,7 +1107,7 @@ export function AssessmentSummaryView({
 
           {/* SECTION 3: Medical, Psychiatric, Allergy & Drug History */}
           <section
-            className="pdf-section rounded-lg border overflow-hidden"
+            className="pdf-section rounded-lg border overflow-visible pb-1.5"
             style={{ borderColor: '#cbd5e1' }}
           >
             <SectionHeading number="3" title={t.summary.sec3Title} isRtl={isRtl} />
@@ -1192,7 +1171,10 @@ export function AssessmentSummaryView({
                       <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#1d4ed8', marginBottom: '3px' }}>
                         {t.step3.pshLabel}
                       </div>
-                      <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '5px 8px', minHeight: '40px', lineHeight: '1.35' }}>
+                      <div
+                        className="h-auto py-1.5 px-2 leading-[1.5] overflow-visible"
+                        style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', minHeight: '40px' }}
+                      >
                         {dash(medicalDrugHistory.pshNotes)}
                       </div>
                     </td>
@@ -1319,29 +1301,29 @@ export function AssessmentSummaryView({
                 <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr>
-                      <th style={{ ...theadThStyle, width: '5%', textAlign: 'center' }}>#</th>
-                      <th style={{ ...theadThStyle, width: '20%' }}>{t.step3.drugName}</th>
-                      <th style={{ ...theadThStyle, width: '16%' }}>{t.step3.drugGroup}</th>
-                      <th style={{ ...theadThStyle, width: '12%' }}>{t.step3.dosage}</th>
-                      <th style={{ ...theadThStyle, width: '14%' }}>{t.step3.frequency}</th>
-                      <th style={{ ...theadThStyle, width: '12%' }}>{t.step3.route}</th>
-                      <th style={{ ...theadThStyle, width: '21%' }}>{t.step3.drugNote}</th>
+                      <th className="h-auto py-1 px-1 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '5%', textAlign: 'center' }}>#</th>
+                      <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '19%' }}>{t.step3.drugName}</th>
+                      <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '16%' }}>{t.step3.drugGroup}</th>
+                      <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '12%' }}>{t.step3.dosage}</th>
+                      <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '14%' }}>{t.step3.frequency}</th>
+                      <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '14%' }}>{t.step3.route}</th>
+                      <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '20%' }}>{t.step3.drugNote}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {medicationsToRender.map((med, idx) => (
                       <tr key={med.id}>
-                        <td style={{ ...cellBaseStyle, textAlign: 'center' }}>{idx + 1}</td>
-                        <td style={cellBaseStyle}>{dash(med.name)}</td>
-                        <td style={cellBaseStyle}>{dash(med.group)}</td>
-                        <td style={cellBaseStyle}>{dash(med.dosage)}</td>
-                        <td style={cellBaseStyle}>{dash(med.frequency)}</td>
-                        <td style={cellBaseStyle}>
+                        <td className="h-auto py-1 px-1 leading-[1.45] overflow-visible" style={{ ...cellUnpaddedStyle, textAlign: 'center' }}>{idx + 1}</td>
+                        <td className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={cellUnpaddedStyle}>{dash(med.name)}</td>
+                        <td className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={cellUnpaddedStyle}>{dash(med.group)}</td>
+                        <td className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={cellUnpaddedStyle}>{dash(med.dosage)}</td>
+                        <td className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={cellUnpaddedStyle}>{dash(med.frequency)}</td>
+                        <td className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={cellUnpaddedStyle}>
                           {med.name.trim()
                             ? t.step3.routeOptions[med.route] || dash(med.route)
                             : '—'}
                         </td>
-                        <td style={cellBaseStyle}>{dash(med.note)}</td>
+                        <td className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={cellUnpaddedStyle}>{dash(med.note)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1352,7 +1334,7 @@ export function AssessmentSummaryView({
 
           {/* SECTION 4: Social History, Immunization History & Vital Signs */}
           <section
-            className="pdf-section rounded-lg border overflow-hidden"
+            className="pdf-section rounded-lg border overflow-visible pb-1.5"
             style={{ borderColor: '#cbd5e1' }}
           >
             <SectionHeading number="4" title={t.summary.sec4Title} isRtl={isRtl} />
@@ -1367,21 +1349,21 @@ export function AssessmentSummaryView({
                       <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
                         <thead>
                           <tr>
-                            <th style={{ ...theadThStyle, width: '48%' }}>{t.common.item}</th>
-                            <th style={{ ...theadThStyle, width: '18%', textAlign: 'center' }}>
+                            <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '48%' }}>{t.common.item}</th>
+                            <th className="h-auto py-1 px-1 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '18%', textAlign: 'center' }}>
                               {t.common.status}
                             </th>
-                            <th style={{ ...theadThStyle, width: '34%' }}>{t.common.details}</th>
+                            <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '34%' }}>{t.common.details}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {socialRows.map((row) => (
                             <tr key={row.key}>
-                              <td style={cellBaseStyle}>{row.label}</td>
-                              <td style={{ ...cellBaseStyle, textAlign: 'center', fontWeight: 600 }}>
+                              <td className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={cellUnpaddedStyle}>{row.label}</td>
+                              <td className="h-auto py-1 px-1 leading-[1.45] overflow-visible" style={{ ...cellUnpaddedStyle, textAlign: 'center', fontWeight: 600 }}>
                                 {row.answer}
                               </td>
-                              <td style={cellBaseStyle}>{row.detail}</td>
+                              <td className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={cellUnpaddedStyle}>{row.detail}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -1395,14 +1377,14 @@ export function AssessmentSummaryView({
                       <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
                         <thead>
                           <tr>
-                            <th style={{ ...theadThStyle, width: '58%' }}>{t.summary.vaccineCol}</th>
-                            <th style={{ ...theadThStyle, width: '14%', textAlign: 'center', padding: '3.5px 2px' }}>
+                            <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '58%' }}>{t.summary.vaccineCol}</th>
+                            <th className="h-auto py-1 px-0.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '14%', textAlign: 'center' }}>
                               {t.common.yes}
                             </th>
-                            <th style={{ ...theadThStyle, width: '14%', textAlign: 'center', padding: '3.5px 2px' }}>
+                            <th className="h-auto py-1 px-0.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '14%', textAlign: 'center' }}>
                               {t.common.no}
                             </th>
-                            <th style={{ ...theadThStyle, width: '14%', textAlign: 'center', padding: '3.5px 2px' }}>
+                            <th className="h-auto py-1 px-0.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '14%', textAlign: 'center' }}>
                               {t.common.unkShort}
                             </th>
                           </tr>
@@ -1412,7 +1394,7 @@ export function AssessmentSummaryView({
                             const st = socialImmunizationVitals.immunizations[vax.key] || 'unknown';
                             return (
                               <tr key={vax.key}>
-                                <td style={cellBaseStyle}>
+                                <td className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={cellUnpaddedStyle}>
                                   {t.step4.vaccines[vax.key] || vax.label}
                                 </td>
                                 <td style={{ ...checkboxTdBaseStyle, backgroundColor: st === 'yes' ? '#e6f4f1' : '#ffffff' }}>
@@ -1454,11 +1436,11 @@ export function AssessmentSummaryView({
                 <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr>
-                      <th style={{ ...theadThStyle, width: '20%' }}>{t.step4.bp} (mmHg)</th>
-                      <th style={{ ...theadThStyle, width: '20%' }}>{t.step4.pr} (bpm)</th>
-                      <th style={{ ...theadThStyle, width: '20%' }}>{t.step4.temp} (°C)</th>
-                      <th style={{ ...theadThStyle, width: '20%' }}>{t.step4.spo2} (%)</th>
-                      <th style={{ ...theadThStyle, width: '20%' }}>{t.step4.rr} (/min)</th>
+                      <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '20%' }}>{t.step4.bp} (mmHg)</th>
+                      <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '20%' }}>{t.step4.pr} (bpm)</th>
+                      <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '20%' }}>{t.step4.temp} (°C)</th>
+                      <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '20%' }}>{t.step4.spo2} (%)</th>
+                      <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '20%' }}>{t.step4.rr} (/min)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1504,7 +1486,7 @@ export function AssessmentSummaryView({
 
           {/* SECTION 5: Systems Enquiry (Balanced 3x3 Grid for All 9 Systems) */}
           <section
-            className="pdf-section rounded-lg border overflow-hidden"
+            className="pdf-section rounded-lg border overflow-visible pb-1.5"
             style={{ borderColor: '#cbd5e1' }}
           >
             <SectionHeading number="5" title={t.summary.sec5Title} isRtl={isRtl} />
@@ -1516,12 +1498,15 @@ export function AssessmentSummaryView({
                       {triplet.map((group, colIdx) => (
                         <td key={group ? group.id : `empty-${colIdx}`} style={{ width: '33.33%', verticalAlign: 'top', padding: 0 }}>
                           {group ? (
-                            <div style={{ border: '1px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden' }}>
+                            <div
+                              className="h-auto overflow-visible"
+                              style={{ border: '1px solid #cbd5e1', borderRadius: '6px' }}
+                            >
                               <div
+                                className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible"
                                 style={{
                                   backgroundColor: '#f1f5f9',
                                   borderBottom: '1px solid #cbd5e1',
-                                  padding: '3.5px 6px',
                                   fontSize: '9.5px',
                                   fontWeight: 700,
                                   color: '#1e3a8a',
@@ -1539,11 +1524,10 @@ export function AssessmentSummaryView({
                                     return (
                                       <tr key={item}>
                                         <td
+                                          className="h-auto py-1 px-1.5 leading-[1.4] overflow-visible"
                                           style={{
                                             borderBottom: '1px solid #f1f5f9',
-                                            padding: '3px 6px',
                                             width: '84%',
-                                            lineHeight: '1.3',
                                             backgroundColor: checked ? '#e6f4f1' : '#ffffff',
                                             color: checked ? '#003732' : '#334155',
                                             fontWeight: checked ? 600 : 400,
@@ -1587,13 +1571,12 @@ export function AssessmentSummaryView({
               </table>
 
               <div
+                className="h-auto py-1.5 px-2 leading-[1.45] overflow-visible"
                 style={{
                   backgroundColor: '#f8fafc',
                   border: '1px solid #e2e8f0',
                   borderRadius: '6px',
-                  padding: '5px 8px',
                   fontSize: '10.5px',
-                  lineHeight: '1.35',
                 }}
               >
                 <strong style={{ color: '#475569' }}>{t.summary.extraFindingsNotes}</strong>{' '}
@@ -1676,7 +1659,7 @@ export function AssessmentSummaryView({
 
           {/* SECTION 7: Modified Rankin Scale (mRS) & Edema Grade */}
           <section
-            className="pdf-section rounded-lg border overflow-hidden"
+            className="pdf-section rounded-lg border overflow-visible pb-1.5"
             style={{ borderColor: '#cbd5e1' }}
           >
             <SectionHeading number="7" title={t.summary.sec7Title} isRtl={isRtl} />
@@ -1685,13 +1668,13 @@ export function AssessmentSummaryView({
                 <tbody>
                   <tr>
                     <th style={{ ...thBaseStyle, width: '34%' }}>{t.summary.mrsLabel}</th>
-                    <td style={cellBaseStyle}>
+                    <td className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={cellUnpaddedStyle}>
                       {mrsOpt ? t.summary.mrsScoreValue(mrsOpt.score, mrsLabel) : '—'}
                     </td>
                   </tr>
                   <tr>
                     <th style={thBaseStyle}>{t.summary.edemaGradeLabel}</th>
-                    <td style={cellBaseStyle}>
+                    <td className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={cellUnpaddedStyle}>
                       {functionalEdema.edema === 'none'
                         ? t.summary.noPittingEdema
                         : edemaOpt
@@ -1710,7 +1693,7 @@ export function AssessmentSummaryView({
 
           {/* SECTION 8: NEWS2 Observation Chart */}
           <section
-            className="pdf-section rounded-lg border overflow-hidden"
+            className="pdf-section rounded-lg border overflow-visible pb-1.5"
             style={{ borderColor: '#cbd5e1' }}
           >
             <SectionHeading number="8" title={t.summary.sec8Title} isRtl={isRtl} />
@@ -1718,11 +1701,11 @@ export function AssessmentSummaryView({
               <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr>
-                    <th style={{ ...theadThStyle, width: '24%' }}>{t.step8.fullName}</th>
-                    <th style={{ ...theadThStyle, width: '19%' }}>{t.step8.dob}</th>
-                    <th style={{ ...theadThStyle, width: '21%' }}>{t.step8.dateOfAdmission}</th>
-                    <th style={{ ...theadThStyle, width: '19%' }}>{t.step8.obsDate}</th>
-                    <th style={{ ...theadThStyle, width: '17%' }}>{t.step8.obsTime}</th>
+                    <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '24%' }}>{t.step8.fullName}</th>
+                    <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '19%' }}>{t.step8.dob}</th>
+                    <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '21%' }}>{t.step8.dateOfAdmission}</th>
+                    <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '19%' }}>{t.step8.obsDate}</th>
+                    <th className="h-auto py-1 px-1.5 leading-[1.45] overflow-visible" style={{ ...theadThUnpaddedStyle, width: '17%' }}>{t.step8.obsTime}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1779,13 +1762,12 @@ export function AssessmentSummaryView({
               </table>
 
               <div
+                className="h-auto py-1.5 px-2.5 leading-[1.45] overflow-visible"
                 style={{
                   backgroundColor: newsRiskColors.bg,
                   border: `1px solid ${newsRiskColors.border}`,
                   color: newsRiskColors.text,
                   borderRadius: '6px',
-                  padding: '6px 10px',
-                  lineHeight: '1.35',
                 }}
               >
                 <strong>
@@ -1798,7 +1780,7 @@ export function AssessmentSummaryView({
 
           {/* SECTION 9: Nursing Student Care Plan */}
           <section
-            className="rounded-lg border overflow-hidden"
+            className="rounded-lg border overflow-visible pb-1.5"
             style={{ borderColor: '#cbd5e1' }}
           >
             <div className="pdf-keep-together">
@@ -1812,21 +1794,21 @@ export function AssessmentSummaryView({
                   return (
                     <div
                       key={entry.id}
-                      className="pdf-keep-together"
-                      style={{ border: '1px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden' }}
+                      className="pdf-keep-together h-auto overflow-visible"
+                      style={{ border: '1px solid #cbd5e1', borderRadius: '6px' }}
                     >
                       <div
+                        className="h-auto py-1 px-2.5 leading-[1.45] overflow-visible"
                         style={{
                           backgroundColor: '#e6f4f1',
                           borderBottom: '1px solid #cbd5e1',
-                          padding: '4px 9px',
                           fontWeight: 700,
                           color: '#003732',
                         }}
                       >
                         {entry.customTitle?.trim() || t.step9.carePlanEntryTitle(idx + 1)}
                       </div>
-                      <div style={{ padding: '6px 9px', lineHeight: '1.4' }}>
+                      <div className="h-auto py-1.5 px-2.5 leading-[1.45] overflow-visible">
                         <div>
                           <strong style={{ color: '#475569' }}>{t.step9.keyPoints}:</strong>{' '}
                           {cleanBullets.length > 0 ? (
@@ -1860,14 +1842,14 @@ export function AssessmentSummaryView({
                 return (
                   <div
                     key={entry.id}
-                    className="pdf-keep-together"
-                    style={{ border: '1px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden' }}
+                    className="pdf-keep-together h-auto overflow-visible"
+                    style={{ border: '1px solid #cbd5e1', borderRadius: '6px' }}
                   >
                     <div
+                      className="h-auto py-1 px-2.5 leading-[1.45] overflow-visible"
                       style={{
                         backgroundColor: '#f1f5f9',
                         borderBottom: '1px solid #cbd5e1',
-                        padding: '4px 9px',
                         fontWeight: 700,
                         color: '#0f172a',
                       }}
@@ -1886,14 +1868,13 @@ export function AssessmentSummaryView({
                               return (
                                 <td
                                   key={def.key}
+                                  className="h-auto py-1.5 px-2 leading-[1.45] overflow-visible"
                                   style={{
                                     width: '50%',
                                     verticalAlign: 'top',
                                     backgroundColor: '#f8fafc',
                                     border: '1px solid #e2e8f0',
                                     borderRadius: '6px',
-                                    padding: '5px 8px',
-                                    lineHeight: '1.35',
                                   }}
                                 >
                                   <div
@@ -2003,6 +1984,16 @@ export function AssessmentSummaryView({
               }}
             >
               {t.summary.footerQuote}
+            </p>
+            <p
+              className="h-auto block leading-relaxed m-0"
+              style={{
+                fontSize: '10.5px',
+                fontWeight: 600,
+                color: '#1d4ed8',
+              }}
+            >
+              {t.summary.footerFacebook}
             </p>
           </footer>
         </article>

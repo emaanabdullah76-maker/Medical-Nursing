@@ -77,6 +77,7 @@ export interface MedicalTranslations {
     deleteLabel: string;
   };
   step1: {
+    medicalSiteNotice: string;
     sectionsTitle: string;
     workflowItems: string[];
     caseDetailsTitle: string;
@@ -368,6 +369,7 @@ export interface MedicalTranslations {
     footerDevName: string;
     footerDevSub: string;
     footerQuote: string;
+    footerFacebook: string;
   };
 }
 
@@ -376,8 +378,8 @@ export const MEDICAL_TRANSLATIONS: Record<AppLang, MedicalTranslations> = {
     common: {
       university: 'University of Raparin',
       college: 'College of Nursing',
-      adultClinic: 'Adult Clinic',
-      subtitleStage: '2nd Stage History Taking — Systematic Patient Information',
+      adultClinic: 'Second Stage Nursing Medical Form',
+      subtitleStage: 'Patient Health Information & Systematic Clinical Assessment',
       stepOf: (step, total) => `Step ${step} of ${total}`,
       back: 'Back',
       saveNext: 'Save & Next',
@@ -460,6 +462,7 @@ export const MEDICAL_TRANSLATIONS: Record<AppLang, MedicalTranslations> = {
       deleteLabel: 'Delete saved assessment',
     },
     step1: {
+      medicalSiteNotice: 'Medical Clinical Platform — For Taking Patient Information & History',
       sectionsTitle: 'Assessment Sections',
       workflowItems: [
         'Medical Check Up',
@@ -945,8 +948,8 @@ export const MEDICAL_TRANSLATIONS: Record<AppLang, MedicalTranslations> = {
       downloadPdf: 'Download PDF',
       generatingPdf: 'Generating PDF...',
       pdfErrorFallback: 'Unable to generate PDF. Use Print as fallback.',
-      officialBanner: 'University of Raparin — College of Nursing | Adult Clinic Assessment',
-      formTitle: 'Adult Clinic Comprehensive Patient Assessment Form',
+      officialBanner: 'University of Raparin — College of Nursing | Patient Information & Clinical Assessment',
+      formTitle: 'Second Stage Nursing Medical Form',
       recordId: 'Record ID',
       completed: 'Completed',
       studentNurseDetails: 'Student / Nurse Details',
@@ -1001,14 +1004,15 @@ export const MEDICAL_TRANSLATIONS: Record<AppLang, MedicalTranslations> = {
       footerDevName: 'Developed by AB EMAAN',
       footerDevSub: 'Software Engineering Student • College of Engineering',
       footerQuote: 'Built with faith, crafted with precision, in service of healing.',
+      footerFacebook: 'Facebook: Ab Emaan',
     },
   },
   ku: {
     common: {
       university: 'زانکۆی ڕاپەڕین',
       college: 'کۆلێژی پەرستاری',
-      adultClinic: 'کلینیکی گەوران',
-      subtitleStage: 'وەرگرتنی مێژووی نەخۆشی قۆناغی دووەم — زانیاری ڕێکوپێکی نەخۆش',
+      adultClinic: 'فۆڕمی پزیشکی پەرستاری قۆناغی دووەم',
+      subtitleStage: 'تۆمارکردنی زانیاری تەندروستی نەخۆش و هەڵسەنگاندنی کلینیکی',
       stepOf: (step, total) => `هەنگاوی ${step} لە ${total}`,
       back: 'گەڕانەوە',
       saveNext: 'پاشەکەوتکردن و دواتر',
@@ -1091,6 +1095,7 @@ export const MEDICAL_TRANSLATIONS: Record<AppLang, MedicalTranslations> = {
       deleteLabel: 'سڕینەوەی هەڵسەنگاندنی پاشەکەوتکراو',
     },
     step1: {
+      medicalSiteNotice: 'ماڵپەڕی پزیشکی — بۆ وەرگرتن و تۆمارکردنی زانیاری نەخۆش',
       sectionsTitle: 'بەشەکانی هەڵسەنگاندن',
       workflowItems: [
         'پشکنینی پزیشکی',
@@ -1576,8 +1581,8 @@ export const MEDICAL_TRANSLATIONS: Record<AppLang, MedicalTranslations> = {
       downloadPdf: 'دابەزاندنی PDF',
       generatingPdf: 'PDF ئامادە دەکرێت...',
       pdfErrorFallback: 'نەتوانرا PDF دروست بکرێت. چاپکردن (Print) بەکاربهێنە.',
-      officialBanner: 'زانکۆی ڕاپەڕین — کۆلێژی پەرستاری | هەڵسەنگاندنی کلینیکی گەوران',
-      formTitle: 'فۆڕمی گشتگیری هەڵسەنگاندنی نەخۆش لە کلینیکی گەوران',
+      officialBanner: 'زانکۆی ڕاپەڕین — کۆلێژی پەرستاری | زانیاری نەخۆش و هەڵسەنگاندنی کلینیکی',
+      formTitle: 'فۆڕمی پزیشکی پەرستاری قۆناغی دووەم',
       recordId: 'ژمارەی تۆمار',
       completed: 'کاتی تەواوکردن',
       studentNurseDetails: 'زانیاری قوتابی / پەرستار',
@@ -1632,6 +1637,7 @@ export const MEDICAL_TRANSLATIONS: Record<AppLang, MedicalTranslations> = {
       footerDevName: 'پەرەپێدراوە لەلایەن AB EMAAN',
       footerDevSub: 'قوتابی ئەندازیاری نرمامێر • کۆلێژی ئەندازیاری',
       footerQuote: 'بە باوەڕ و وردبینی دروستکراوە بۆ خزمەتکردنی تەندروستی.',
+      footerFacebook: 'فەیسبووک: Ab Emaan',
     },
   },
 };
