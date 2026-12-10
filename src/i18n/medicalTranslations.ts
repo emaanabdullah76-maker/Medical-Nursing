@@ -371,6 +371,14 @@ export interface MedicalTranslations {
     footerQuote: string;
     footerFacebook: string;
   };
+  developerFooter: {
+    developedByLine: string;
+    contactTrigger: string;
+    modalTitle: string;
+    name: string;
+    role: string;
+    facebookLabel: string;
+  };
 }
 
 export const MEDICAL_TRANSLATIONS: Record<AppLang, MedicalTranslations> = {
@@ -1006,6 +1014,14 @@ export const MEDICAL_TRANSLATIONS: Record<AppLang, MedicalTranslations> = {
       footerQuote: 'Built with faith, crafted with precision, in service of healing.',
       footerFacebook: 'Facebook: Ab Emaan',
     },
+    developerFooter: {
+      developedByLine: 'Developed by Ab Emaan · College of Engineering',
+      contactTrigger: 'Developer Contact',
+      modalTitle: 'Developer Info',
+      name: 'Ab Emaan',
+      role: 'Software Engineering Student • College of Engineering',
+      facebookLabel: 'Facebook — Ab Emaan',
+    },
   },
   ku: {
     common: {
@@ -1638,6 +1654,14 @@ export const MEDICAL_TRANSLATIONS: Record<AppLang, MedicalTranslations> = {
       footerDevSub: 'قوتابی ئەندازیاری نرمامێر • کۆلێژی ئەندازیاری',
       footerQuote: 'بە باوەڕ و وردبینی دروستکراوە بۆ خزمەتکردنی تەندروستی.',
       footerFacebook: 'فەیسبووک: Ab Emaan',
+    },
+    developerFooter: {
+      developedByLine: 'گەشەپێدراوە لەلایەن Ab Emaan · کۆلێژی ئەندازیاری',
+      contactTrigger: 'پەیوەندی بە گەشەپێدەر',
+      modalTitle: 'زانیاری گەشەپێدەر',
+      name: 'Ab Emaan',
+      role: 'Software Engineering Student • College of Engineering',
+      facebookLabel: 'Facebook — Ab Emaan',
     },
   },
 };

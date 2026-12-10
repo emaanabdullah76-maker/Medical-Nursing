@@ -3,6 +3,7 @@ import { ASSESSMENT_STEPS, calculateNews2Summary } from '../data/clinicalConstan
 import { useAssessment } from '../context/AssessmentContext';
 import { useLanguage } from '../context/LanguageContext';
 import { isBlockedStudentName } from '../utils/studentNameValidator';
+import { DeveloperFooter } from './DeveloperFooter';
 import { LanguageToggle } from './LanguageToggle';
 
 interface StepShellProps {
@@ -202,6 +203,9 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
 
           {/* Active Step View */}
           {children}
+
+          {/* Humble Developer Footer */}
+          <DeveloperFooter />
         </main>
 
         {/* Fixed RTL-Safe Bottom Action Bar */}

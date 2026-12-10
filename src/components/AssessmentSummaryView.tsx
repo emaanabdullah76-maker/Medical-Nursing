@@ -19,6 +19,7 @@ import {
 } from '../data/clinicalConstants';
 import { useLanguage } from '../context/LanguageContext';
 import type { AssessmentData } from '../types/assessment';
+import { DeveloperFooter } from './DeveloperFooter';
 import { LanguageToggle } from './LanguageToggle';
 
 interface AssessmentSummaryViewProps {
@@ -1997,6 +1998,9 @@ export function AssessmentSummaryView({
             </p>
           </footer>
         </article>
+
+        {/* Humble Developer Footer (hidden in PDF & Print) */}
+        <DeveloperFooter />
       </div>
 
       {/* Fixed Bottom Action Bar (hidden when printing) */}
