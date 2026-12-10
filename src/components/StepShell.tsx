@@ -49,7 +49,7 @@ export function StepShell({ children, onOpenSaved }: StepShellProps) {
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className={`min-h-screen w-full overflow-x-hidden bg-surface text-on-surface flex flex-col lg:flex-row ${
+      className={`min-h-screen w-full overflow-x-hidden medical-pattern-bg text-on-surface flex flex-col lg:flex-row ${
         isRtl ? "font-['Noto_Sans_Arabic',sans-serif]" : ''
       }`}
     >

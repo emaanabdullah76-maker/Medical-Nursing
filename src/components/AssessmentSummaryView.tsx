@@ -65,9 +65,9 @@ function createCheckboxPngDataUrl(checked: boolean): string | null {
     ctx.closePath();
 
     if (checked) {
-      ctx.fillStyle = '#006a61';
+      ctx.fillStyle = '#0369A1';
       ctx.fill();
-      ctx.strokeStyle = '#006a61';
+      ctx.strokeStyle = '#0369A1';
       ctx.lineWidth = 2;
       ctx.stroke();
 
@@ -162,9 +162,9 @@ function PdfCheckBox({
         display: 'inline-block',
         width: '13px',
         height: '13px',
-        border: `1.5px solid ${checked ? '#006a61' : '#94a3b8'}`,
+        border: `1.5px solid ${checked ? '#0369A1' : '#94a3b8'}`,
         borderRadius: '3px',
-        backgroundColor: checked ? '#006a61' : '#ffffff',
+        backgroundColor: checked ? '#0369A1' : '#ffffff',
         color: '#ffffff',
         fontSize: '9px',
         fontWeight: 700,
@@ -540,7 +540,7 @@ export function AssessmentSummaryView({
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className={`min-h-screen w-full overflow-x-hidden bg-surface flex flex-col justify-between ${
+      className={`min-h-screen w-full overflow-x-hidden medical-pattern-bg flex flex-col justify-between ${
         isRtl ? "font-['Noto_Sans_Arabic',sans-serif]" : ''
       }`}
     >
@@ -643,14 +643,14 @@ export function AssessmentSummaryView({
               className="h-auto flex flex-col items-center justify-center gap-2 pt-4 pb-5 px-6 text-center"
               style={{
                 marginBottom: '8px',
-                borderBottom: '2px solid #006a61',
+                borderBottom: '2px solid #0369A1',
               }}
             >
               <div className="min-w-0 flex flex-col items-center gap-1">
                 <div
                   className="leading-relaxed"
                   style={{
-                    color: '#006a61',
+                    color: '#0369A1',
                     fontSize: '10px',
                     fontWeight: 700,
                     textTransform: isRtl ? 'none' : 'uppercase',
@@ -754,7 +754,7 @@ export function AssessmentSummaryView({
                         <span style={{ color: '#64748b' }}>{t.step1.studentName}:</span>{' '}
                         <strong style={{ color: '#0f172a', fontSize: '11.5px' }}>{dash(caseSetup.studentName)}</strong>
                       </div>
-                      <div style={{ color: '#006a61', fontSize: '9px', fontWeight: 600, marginTop: '1px' }}>
+                      <div style={{ color: '#0369A1', fontSize: '9px', fontWeight: 600, marginTop: '1px' }}>
                         {isRtl ? 'ڕاپۆرتی کلینیکی پەرستاری و هەڵسەنگاندن' : 'Clinical Nursing Practice & Assessment Report'}
                       </div>
                       <div>
@@ -787,7 +787,7 @@ export function AssessmentSummaryView({
                     >
                       <div
                         style={{
-                          color: '#006a61',
+                          color: '#0369A1',
                           fontSize: '9.5px',
                           fontWeight: 700,
                           textTransform: isRtl ? 'none' : 'uppercase',
@@ -866,7 +866,7 @@ export function AssessmentSummaryView({
                 <tbody>
                   <tr>
                     <td style={{ width: '50%', verticalAlign: 'top', padding: 0, paddingInlineEnd: '4px' }}>
-                      <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#006a61', marginBottom: '3px' }}>
+                      <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#0369A1', marginBottom: '3px' }}>
                         {t.step2.demographicsTitle}
                       </div>
                       <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
@@ -1025,7 +1025,7 @@ export function AssessmentSummaryView({
 
               {/* SOCRATES Table */}
               <div>
-                <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#006a61', marginBottom: '3px' }}>
+                <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#0369A1', marginBottom: '3px' }}>
                   {t.summary.socratesHeader}
                 </div>
                 <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
@@ -1047,7 +1047,7 @@ export function AssessmentSummaryView({
                             textAlign: 'center',
                             fontWeight: 700,
                             backgroundColor: '#e6f4f1',
-                            color: '#006a61',
+                            color: '#0369A1',
                           }}
                         >
                           {field.letter}
@@ -1067,7 +1067,7 @@ export function AssessmentSummaryView({
                           textAlign: 'center',
                           fontWeight: 700,
                           backgroundColor: '#e6f4f1',
-                          color: '#006a61',
+                          color: '#0369A1',
                         }}
                       >
                         S
@@ -1115,7 +1115,7 @@ export function AssessmentSummaryView({
             <div style={{ padding: '7px 10px', fontSize: '10.5px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {/* PMH: JAM THREADS */}
               <div>
-                <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#006a61', marginBottom: '3px' }}>
+                <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#0369A1', marginBottom: '3px' }}>
                   {t.step3.pmhTitle} ({t.step3.pmhBadge})
                 </div>
                 <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
@@ -1209,7 +1209,7 @@ export function AssessmentSummaryView({
                 <tbody>
                   <tr>
                     <td style={{ width: '50%', verticalAlign: 'top', padding: 0 }}>
-                      <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#006a61', marginBottom: '3px' }}>
+                      <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#0369A1', marginBottom: '3px' }}>
                         {t.step3.psychTitle}
                       </div>
                       <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
@@ -1296,7 +1296,7 @@ export function AssessmentSummaryView({
 
               {/* Drug History Table */}
               <div>
-                <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#006a61', marginBottom: '3px' }}>
+                <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#0369A1', marginBottom: '3px' }}>
                   {t.step3.drugHistoryTitle}
                 </div>
                 <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
@@ -1344,7 +1344,7 @@ export function AssessmentSummaryView({
                 <tbody>
                   <tr>
                     <td style={{ width: '46%', verticalAlign: 'top', padding: 0 }}>
-                      <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#006a61', marginBottom: '3px' }}>
+                      <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#0369A1', marginBottom: '3px' }}>
                         {t.step4.socialTitle}
                       </div>
                       <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
@@ -1431,7 +1431,7 @@ export function AssessmentSummaryView({
 
               {/* Vital Signs */}
               <div>
-                <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#006a61', marginBottom: '3px' }}>
+                <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#0369A1', marginBottom: '3px' }}>
                   {t.step4.vitalsTitle}
                 </div>
                 <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
@@ -1597,7 +1597,7 @@ export function AssessmentSummaryView({
                 <tbody>
                   <tr>
                     <td style={{ width: '50%', verticalAlign: 'top', padding: 0 }}>
-                      <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#006a61', marginBottom: '3px' }}>
+                      <div style={{ fontSize: '9.5px', fontWeight: 700, textTransform: isRtl ? 'none' : 'uppercase', color: '#0369A1', marginBottom: '3px' }}>
                         {t.summary.gcsCardTitle}
                       </div>
                       <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
@@ -1624,7 +1624,7 @@ export function AssessmentSummaryView({
                             <th style={{ ...thBaseStyle, backgroundColor: '#e6f4f1', color: '#003732', fontWeight: 700 }}>
                               {t.summary.totalGcsScore}
                             </th>
-                            <td style={{ ...cellBaseStyle, color: '#006a61', fontWeight: 700 }}>
+                            <td style={{ ...cellBaseStyle, color: '#0369A1', fontWeight: 700 }}>
                               <span dir="ltr">{gcsTotal} / 15</span>
                             </td>
                           </tr>
@@ -1882,7 +1882,7 @@ export function AssessmentSummaryView({
                                     style={{
                                       fontWeight: 700,
                                       marginBottom: '3px',
-                                      color: def.tone === 'blue' ? '#1d4ed8' : '#006a61',
+                                      color: def.tone === 'blue' ? '#1d4ed8' : '#0369A1',
                                     }}
                                   >
                                     {secTitle}
@@ -1962,7 +1962,7 @@ export function AssessmentSummaryView({
               style={{
                 fontSize: '12px',
                 fontWeight: 700,
-                color: '#006a61',
+                color: '#0369A1',
               }}
             >
               {t.summary.footerDevName}

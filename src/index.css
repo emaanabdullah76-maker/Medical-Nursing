@@ -1,42 +1,34 @@
 @import "tailwindcss";
 
 @theme {
-  --color-clinical-teal: #0D9488;
-  --color-medical-blue: #1D4ED8;
-  --color-primary: #006A61;
+  --color-clinical-teal: #0369A1;
+  --color-medical-blue: #0369A1;
+  --color-primary: #0369A1;
   --color-on-primary: #FFFFFF;
-  --color-primary-container: #E6F4F1;
-  --color-on-primary-container: #003732;
-  --color-secondary: #1D4ED8;
+  --color-primary-container: #E0F2FE;
+  --color-on-primary-container: #0C4A6E;
+  --color-secondary: #0369A1;
   --color-on-secondary: #FFFFFF;
-  --color-secondary-container: #EFF6FF;
-  --color-on-secondary-container: #1E3A8A;
-  --color-surface: #F2F2F7;
-  --color-on-surface: #1E293B;
+  --color-secondary-container: #E0F2FE;
+  --color-on-secondary-container: #0C4A6E;
+  --color-surface: #F4F7FA;
+  --color-on-surface: #0F172A;
   --color-on-surface-variant: #475569;
   --color-surface-container-lowest: #FFFFFF;
   --color-surface-container-low: #F8FAFC;
   --color-surface-container: #F1F5F9;
   --color-outline: #94A3B8;
   --color-outline-variant: #E2E8F0;
-  --color-error: #BA1A1A;
+  --color-error: #EF4444;
   --color-on-error: #FFFFFF;
-  --color-success: #0D9488;
-  --color-on-success: #1D1D1D;
+  --color-success: #0369A1;
+  --color-on-success: #FFFFFF;
 
   --radius-sm: 8px;
   --radius-DEFAULT: 12px;
   --radius-md: 14px;
   --radius-lg: 18px;
   --radius-xl: 24px;
-
-  --spacing-gutter-xs: 4px;
-  --spacing-gutter-sm: 8px;
-  --spacing-gutter-md: 12px;
-  --spacing-gutter-lg: 16px;
-  --spacing-gutter-xl: 20px;
-  --spacing-section: 24px;
-  --spacing-page-margin: 16px;
 
   --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-headline: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -51,8 +43,8 @@
   }
 
   body {
-    background-color: var(--color-surface);
-    color: var(--color-on-surface);
+    background-color: #F4F7FA;
+    color: #0F172A;
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
   }
@@ -60,6 +52,24 @@
   [dir="rtl"] {
     font-family: "Noto Sans Arabic", var(--font-body);
   }
+}
+
+/* Seamless Medical Line/Duotone Icon Pattern Background with Ambient Sky Blue Top Glow */
+.medical-pattern-bg {
+  background-color: #F4F7FA;
+  background-image: 
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(14, 165, 233, 0.12), transparent 70%),
+    url("data:image/svg+xml,%3Csvg width='220' height='220' viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%230369A1' fill-opacity='0.06' stroke='%230369A1' stroke-opacity='0.06' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3C!-- Heart ECG --%3E%3Cpath d='M35 45c-8-10-20-2-20 8 0 12 20 22 20 22s20-10 20-22c0-10-12-18-20-8z'/%3E%3Cpath d='M15 45h6l4-8 6 14 6-10 4 4h5' fill='none'/%3E%3C!-- Stethoscope --%3E%3Cpath d='M175 40a25 25 0 0 1 25 25v15c0 10-8 18-18 18h-14a18 18 0 0 1-18-18V65a25 25 0 0 1 25-25z' fill='none'/%3E%3Ccircle cx='182' cy='98' r='7'/%3E%3C!-- Thermometer --%3E%3Cpath d='M105 30v35a12 12 0 1 0 10 0V30a5 5 0 0 0-10 0z' fill='none'/%3E%3Ccircle cx='110' cy='72' r='4' fill='%230369A1' fill-opacity='0.06'/%3E%3C!-- Syringe --%3E%3Cpath d='M35 155l30-30m-10-15l15 15m-18 21l-7 7m-5-5l10-10m12 24l-8-8' fill='none'/%3E%3C!-- Pill & Capsule --%3E%3Crect x='155' y='150' width='32' height='16' rx='8' transform='rotate(35 171 158)' fill='none'/%3E%3Cpath d='M155 158h32'/%3E%3C!-- Medical Cross --%3E%3Cpath d='M105 150h12v-12h10v12h12v10h-12v12h-10v-12h-12z'/%3E%3C!-- Clipboard / Chart --%3E%3Crect x='30' y='95' width='28' height='36' rx='3' fill='none'/%3E%3Cpath d='M37 95V91a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4m-10 8h10m-10 6h7' fill='none'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
+
+/* Tactile Soft Layered Cards */
+.medical-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.06);
+  border-radius: var(--radius-lg, 18px);
 }
 
 .material-symbols-outlined {
@@ -80,12 +90,12 @@
 }
 
 /* NEWS2 color bands */
-.news-band-0 { background-color: #FFFFFF; color: #1E293B; }
-.news-band-1 { background-color: #FEF9C3; color: #1E293B; }
-.news-band-2 { background-color: #FFEDD5; color: #1E293B; }
-.news-band-3 { background-color: #FEE2E2; color: #1E293B; }
+.news-band-0 { background-color: #FFFFFF; color: #0F172A; }
+.news-band-1 { background-color: #FEF9C3; color: #0F172A; }
+.news-band-2 { background-color: #FFEDD5; color: #0F172A; }
+.news-band-3 { background-color: #FEE2E2; color: #0F172A; }
 
-.news-risk-low { background-color: #DCFCE7; color: #14532D; }
+.news-risk-low { background-color: #E0F2FE; color: #0369A1; }
 .news-risk-lowmed { background-color: #FEF9C3; color: #713F12; }
 .news-risk-med { background-color: #FFEDD5; color: #7C2D12; }
 .news-risk-high { background-color: #FEE2E2; color: #7F1D1D; }
@@ -104,8 +114,8 @@
 }
 
 .pdf-report-sheet {
-  background-color: #ffffff;
-  color: #1e293b;
+  background-color: #ffffff !important;
+  color: #0F172A !important;
   border: 1px solid #cbd5e1;
 }
 
@@ -133,7 +143,7 @@
 @media print {
   body {
     background: #ffffff !important;
-    color: #1e293b !important;
+    color: #0F172A !important;
   }
   .no-print {
     display: none !important;
@@ -150,5 +160,6 @@
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
+    background-color: #ffffff !important;
   }
 }
